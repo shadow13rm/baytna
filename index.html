@@ -104,7 +104,7 @@
     <section id="tab-chat" class="hidden flex flex-col h-[calc(100vh-190px)]">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden">
         <div class="bg-emerald-50 px-4 py-2.5 border-b border-emerald-100 flex items-center justify-between">
-          <h2 class="font-bold text-emerald-900 text-sm">💬 تشات العيلة</h2>
+          <h2 class="font-bold text-emerald-900 text-sm">💬 شات العيلة</h2>
           <span id="chatModeBadge" class="text-xs text-emerald-700 font-semibold">مزامنة مباشرة</span>
         </div>
 
@@ -137,9 +137,10 @@
         <span>السيارة</span>
         <span id="carBadge" class="hidden absolute top-1.5 right-1/3 bg-amber-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
       </button>
-      <button onclick="switchTab('chat')" id="nav-chat" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold text-xs">
+      <button onclick="switchTab('chat')" id="nav-chat" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold text-xs relative">
         <span class="text-xl">💬</span>
-        <span>تشات العيلة</span>
+        <span>شات العيلة</span>
+        <span id="chatBadge" class="hidden absolute top-1.5 right-1/3 bg-rose-600 text-white text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-bold">0</span>
       </button>
     </div>
   </nav>
@@ -165,18 +166,17 @@
       { name: 'ماما', emoji: '👩' },
       { name: 'عمرو', emoji: '👦' },
       { name: 'لمار', emoji: '👧' },
-      { name: 'سوار', emoji: '👧' },
-      { name: 'ضيف', emoji: '🧑' }
+      { name: 'سوار', emoji: '👧' }
     ];
 
     const CATALOG = {
-      'خبز ومخبوزات': ['خبز عربي', 'خبز حمام', 'خبز توست', 'كعك', 'صمون'],
-      'خضار وفواكه': ['بندورة', 'خيار', 'بطاطا', 'بصل', 'ثوم', 'ليمون', 'تفاح', 'موز', 'برتقال', 'خس', 'بقدونس', 'نعناع'],
+      'خبز ومخبوزات': ['خبز عربي', 'خبز حمام', 'خبز توست', 'كعك', 'خبز بيرقر'],
+      'خضار وفواكه': ['بندورة', 'خيار', 'بطاطا', 'بصل', 'ثوم', 'ليمون', 'تفاح', 'موز', 'برتقال', 'خس', 'بقدونس', 'نعنع'],
       'ألبان وأجبان': ['لبن', 'حليب', 'جبنة بيضاء', 'جبنة شيدر', 'لبنة', 'زبدة', 'قشطة', 'بيض'],
       'بقالة ومعلبات': ['رز', 'سكر', 'طحين', 'زيت قلي', 'زيت زيتون', 'معكرونة', 'صلصة بندورة', 'تونة', 'حمص معلب', 'فول', 'شاي', 'قهوة', 'ملح'],
-      'لحوم ودواجن': ['دجاج', 'لحمة مفرومة', 'لحمة شقف', 'نقانق', 'مرتديلا'],
-      'مشروبات': ['مياه شرب', 'عصير', 'بيبسي', 'شاي مثلج'],
-      'منظفات': ['سائل جلي', 'مسحوق غسيل', 'كلور', 'محارم', 'أكياس نفايات', 'صابون يدين', 'شامبو', 'معجون أسنان'],
+      'لحوم ودواجن': ['دجاج', 'لحمة', 'نقانق', 'مرتديلا'],
+      'مشروبات': ['مي', 'عصير', 'بيبسي', 'شاي'],
+      'منظفات': ['سائل جلي', 'مسحوق غسيل', 'كلور', 'محارم', 'أكياس نفايات', 'صابون', 'شامبو', 'معجون أسنان'],
       'تسالي': ['شيبس', 'شوكولاتة', 'بسكوت', 'مكسرات', 'علكة']
     };
 
@@ -206,6 +206,8 @@
     let currentMember = JSON.parse(localStorage.getItem('baytna_member')) || MEMBERS[2];
     let sharedData = JSON.parse(localStorage.getItem('baytna_shared_cache')) || defaultData;
     let activeCategory = Object.keys(CATALOG)[0];
+    let activeTab = 'shop';
+    let lastSeenChatId = Number(localStorage.getItem('baytna_last_seen_chat_id')) || 0;
     let firstSnapshotDone = false;
 
     const app = initializeApp(firebaseConfig);
@@ -215,6 +217,28 @@
     function setSyncStatus(text, isOnline) {
       document.getElementById('syncStatusText').textContent = text;
       document.getElementById('chatModeBadge').textContent = isOnline ? 'مزامنة مباشرة' : 'وضع محلي';
+    }
+
+    function markChatsAsRead() {
+      const chats = Array.isArray(sharedData.chats) ? sharedData.chats : [];
+      if (chats.length > 0) {
+        lastSeenChatId = Math.max(...chats.map(c => Number(c.id) || 0));
+        localStorage.setItem('baytna_last_seen_chat_id', String(lastSeenChatId));
+      }
+    }
+
+    function updateChatBadge() {
+      const chats = Array.isArray(sharedData.chats) ? sharedData.chats : [];
+      const unreadCount = activeTab === 'chat'
+        ? 0
+        : chats.filter(c => (Number(c.id) || 0) > lastSeenChatId && c.by !== currentMember.name).length;
+      const badge = document.getElementById('chatBadge');
+      if (unreadCount > 0) {
+        badge.classList.remove('hidden');
+        badge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+      } else {
+        badge.classList.add('hidden');
+      }
     }
 
     function triggerAlertNotification(title, body) {
@@ -273,6 +297,9 @@
         const prev = sharedData;
         sharedData = normalized;
         localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
+        if (activeTab === 'chat') {
+          markChatsAsRead();
+        }
         setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
         notifyOnUpdates(prev, normalized);
         firstSnapshotDone = true;
@@ -309,6 +336,7 @@
     };
 
     window.switchTab = function (tab) {
+      activeTab = tab;
       ['shop', 'car', 'chat'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('nav-' + t);
@@ -320,6 +348,12 @@
           btn.classList.add('text-slate-500', 'font-semibold');
         }
       });
+      if (tab === 'chat') {
+        markChatsAsRead();
+        const box = document.getElementById('chatMessages');
+        box.scrollTop = box.scrollHeight;
+      }
+      updateChatBadge();
     };
 
     window.openMemberModal = function () {
@@ -463,12 +497,13 @@
 
     function appendChatMessage(text) {
       if (!text.trim()) return;
+      const msgId = Date.now();
       const next = {
         ...sharedData,
         chats: [
           ...sharedData.chats,
           {
-            id: Date.now(),
+            id: msgId,
             by: currentMember.name,
             emoji: currentMember.emoji,
             text: text.trim(),
@@ -476,6 +511,8 @@
           }
         ]
       };
+      lastSeenChatId = msgId;
+      localStorage.setItem('baytna_last_seen_chat_id', String(lastSeenChatId));
       persistSharedData(next).then(() => {
         const box = document.getElementById('chatMessages');
         box.scrollTop = box.scrollHeight;
@@ -580,6 +617,7 @@
         `;
       }).join('');
 
+      updateChatBadge();
       renderCatalog();
     }
 
