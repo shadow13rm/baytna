@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#047857" />
   <title>بيتنا - تطبيق العيلة</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -16,19 +17,25 @@
 
   <!-- Header -->
   <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
-    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="text-2xl">🏡</span>
-        <div>
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-2xl shrink-0">🏡</span>
+        <div class="truncate">
           <h1 class="text-lg font-extrabold leading-tight">بيتنا</h1>
-          <p class="text-xs text-emerald-100">طلبات البيت، تنبيهات السيارة والتشات</p>
+          <p id="syncStatusText" class="text-[11px] text-emerald-100 truncate">جاري الاتصال بالسحابة...</p>
         </div>
       </div>
-      <button onclick="openMemberModal()" id="currentMemberBtn" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-full text-sm font-bold flex items-center gap-1.5 transition">
-        <span id="currentMemberEmoji">👦</span>
-        <span id="currentMemberName">عمرو</span>
-        <span class="text-xs opacity-75">▾</span>
-      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="requestNotifPermission()" id="notifBtn" title="تفعيل الإشعارات" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
+          🔔
+        </button>
+        <button onclick="openMemberModal()" id="currentMemberBtn" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-full text-sm font-bold flex items-center gap-1.5 transition">
+          <span id="currentMemberEmoji">👦</span>
+          <span id="currentMemberName">عمرو</span>
+          <span class="text-xs opacity-75">▾</span>
+        </button>
+      </div>
     </div>
 
     <!-- Active Car Alert Banner -->
@@ -45,11 +52,10 @@
 
     <!-- TAB 1: SHOPPING -->
     <section id="tab-shop" class="space-y-4">
-      <!-- Add Custom Item -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-100">
         <h2 class="font-bold text-emerald-900 mb-3 flex items-center gap-2">🛒 أضف غرض للبيت أو الدكان</h2>
         <div class="flex gap-2 mb-2.5">
-          <input id="customItemInput" type="text" placeholder="اكتب اسم الغرض (مثلاً: خبز حمام، لبن...)" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <input id="customItemInput" type="text" placeholder="اكتب اسم الغرض (مثلاً: خبز حمام، لبن...)" onkeydown="if(event.key==='Enter') addCustomItem()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <button onclick="addCustomItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">إضافة</button>
         </div>
         <label class="inline-flex items-center gap-2 text-sm font-semibold text-rose-600 cursor-pointer select-none">
@@ -58,7 +64,6 @@
         </label>
       </div>
 
-      <!-- Quick Catalog -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-2">
           <h3 class="font-bold text-slate-800 text-sm">⚡ الأغراض الجاهزة (اضغط للإضافة السريعة)</h3>
@@ -67,7 +72,6 @@
         <div id="catalogGrid" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Shopping List -->
       <div class="space-y-2">
         <div class="flex items-center justify-between px-1">
           <h3 class="font-bold text-slate-800">📋 القائمة الحالية (<span id="shopCount">0</span>)</h3>
@@ -83,7 +87,7 @@
         <h2 class="font-bold text-amber-900 mb-2">🚗 تنبيهات السيارة والبيت السريعة</h2>
         <p class="text-xs text-slate-500 mb-3">اكتب تنبيه ليظهر للكل فوراً (مثل أغراض داخل السيارة).</p>
         <div class="flex gap-2 mb-3">
-          <input id="carAlertInput" type="text" placeholder="مثال: في قوارير مي بالسيارة خذوهم وإنتو مروحين" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+          <input id="carAlertInput" type="text" placeholder="مثال: في قوارير مي بالسيارة خذوهم وإنتو مروحين" onkeydown="if(event.key==='Enter') addCarAlert()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
           <button onclick="addCarAlert()" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">نشر</button>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -101,19 +105,17 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden">
         <div class="bg-emerald-50 px-4 py-2.5 border-b border-emerald-100 flex items-center justify-between">
           <h2 class="font-bold text-emerald-900 text-sm">💬 تشات العيلة</h2>
-          <span class="text-xs text-emerald-700 font-semibold">متصل محلياً</span>
+          <span id="chatModeBadge" class="text-xs text-emerald-700 font-semibold">مزامنة مباشرة</span>
         </div>
 
         <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
-        <!-- Quick Replies -->
         <div class="px-3 py-2 border-t border-slate-100 flex gap-2 overflow-x-auto hide-scrollbar bg-slate-50">
           <button onclick="sendQuickChat('أنا عند الدكان، بدكم إشي؟ 🛒')" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">أنا عند الدكان، بدكم إشي؟</button>
           <button onclick="sendQuickChat('رح أجيبهم وأنا مروح 👍')" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">رح أجيبهم وأنا مروح</button>
           <button onclick="sendQuickChat('تمام، وصلت البيت 🏡')" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">تمام، وصلت البيت</button>
         </div>
 
-        <!-- Chat Input -->
         <div class="p-3 border-t border-slate-200 flex gap-2 bg-white">
           <input id="chatInput" type="text" placeholder="اكتب رسالة للعيلة..." onkeydown="if(event.key==='Enter') sendChat()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <button onclick="sendChat()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm transition">إرسال</button>
@@ -152,7 +154,12 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
     const MEMBERS = [
       { name: 'بابا', emoji: '👨' },
       { name: 'ماما', emoji: '👩' },
@@ -173,8 +180,17 @@
       'تسالي': ['شيبس', 'شوكولاتة', 'بسكوت', 'مكسرات', 'علكة']
     };
 
-    let state = JSON.parse(localStorage.getItem('baytna_state')) || {
-      currentMember: MEMBERS[2],
+    const firebaseConfig = {
+      apiKey: "AIzaSyBUIfNLXCblOxyVfWHFK4eRmypwZ_gg3is",
+      authDomain: "baytna-app-f7fd1.firebaseapp.com",
+      projectId: "baytna-app-f7fd1",
+      storageBucket: "baytna-app-f7fd1.firebasestorage.app",
+      messagingSenderId: "501568320247",
+      appId: "1:501568320247:web:18f6dcd565559cf1cad9f2",
+      measurementId: "G-7RBE9K1B17"
+    };
+
+    const defaultData = {
       items: [
         { id: 1, name: 'خبز عربي', urgent: true, done: false, by: 'ماما', time: 'اليوم' },
         { id: 2, name: 'مياه شرب', urgent: false, done: false, by: 'بابا', time: 'اليوم' }
@@ -187,14 +203,115 @@
       ]
     };
 
+    let currentMember = JSON.parse(localStorage.getItem('baytna_member')) || MEMBERS[2];
+    let sharedData = JSON.parse(localStorage.getItem('baytna_shared_cache')) || defaultData;
     let activeCategory = Object.keys(CATALOG)[0];
+    let cloudConnected = false;
+    let firstSnapshotDone = false;
 
-    function saveState() {
-      localStorage.setItem('baytna_state', JSON.stringify(state));
-      renderAll();
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const hubDocRef = doc(db, "baytna_hub", "main_room");
+
+    function setSyncStatus(text, isOnline) {
+      document.getElementById('syncStatusText').textContent = text;
+      document.getElementById('chatModeBadge').textContent = isOnline ? 'متصل بالسحابة' : 'وضع محلي';
     }
 
-    function switchTab(tab) {
+    function triggerLocalNotification(title, body) {
+      if (!("Notification" in window)) return;
+      if (Notification.permission === "granted" && document.hidden) {
+        new Notification(title, { body });
+      }
+    }
+
+    function notifyOnChanges(oldData, newData) {
+      if (!firstSnapshotDone) return;
+      if (newData.chats.length > oldData.chats.length) {
+        const lastMsg = newData.chats[newData.chats.length - 1];
+        if (lastMsg && lastMsg.by !== currentMember.name) {
+          triggerLocalNotification(`تشات بيتنا - ${lastMsg.by}`, lastMsg.text);
+        }
+      }
+      if (newData.carAlerts.length > oldData.carAlerts.length) {
+        const lastAlert = newData.carAlerts[0];
+        if (lastAlert && lastAlert.by !== currentMember.name) {
+          triggerLocalNotification(`تنبيه سيارة - ${lastAlert.by}`, lastAlert.text);
+        }
+      }
+      if (newData.items.length > oldData.items.length) {
+        const lastItem = newData.items[0];
+        if (lastItem && lastItem.urgent && lastItem.by !== currentMember.name) {
+          triggerLocalNotification(`مطلوب اليوم ضروري 🔥`, `${lastItem.name} (بواسطة ${lastItem.by})`);
+        }
+      }
+    }
+
+    async function persistSharedData(nextData) {
+      const prevData = sharedData;
+      sharedData = nextData;
+      localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
+      renderAll();
+
+      try {
+        await setDoc(hubDocRef, sharedData, { merge: true });
+        cloudConnected = true;
+        setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
+      } catch (err) {
+        console.error("Firestore write error:", err);
+        setSyncStatus('حفظ محلي (تحقق من صلاحيات Firestore Rules)', false);
+        notifyOnChanges(prevData, nextData);
+      }
+    }
+
+    onSnapshot(hubDocRef, (snap) => {
+      if (snap.exists()) {
+        const remote = snap.data();
+        const normalized = {
+          items: Array.isArray(remote.items) ? remote.items : defaultData.items,
+          carAlerts: Array.isArray(remote.carAlerts) ? remote.carAlerts : defaultData.carAlerts,
+          chats: Array.isArray(remote.chats) ? remote.chats : defaultData.chats
+        };
+        const prev = sharedData;
+        sharedData = normalized;
+        localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
+        cloudConnected = true;
+        setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
+        notifyOnChanges(prev, normalized);
+        firstSnapshotDone = true;
+        renderAll();
+      } else {
+        setDoc(hubDocRef, defaultData).then(() => {
+          cloudConnected = true;
+          firstSnapshotDone = true;
+          setSyncStatus('مرتبط بالسحابة (تمت تهيئة الغرفة)', true);
+        }).catch(() => {
+          firstSnapshotDone = true;
+          setSyncStatus('وضع محلي مؤقت (فعّل قواعد Firestore)', false);
+        });
+      }
+    }, (error) => {
+      console.error("Firestore listen error:", error);
+      firstSnapshotDone = true;
+      setSyncStatus('وضع محلي (تحقق من قواعد Firestore)', false);
+      renderAll();
+    });
+
+    window.requestNotifPermission = function () {
+      if (!("Notification" in window)) {
+        alert("هذا المتصفح لا يدعم الإشعارات المباشرة.");
+        return;
+      }
+      Notification.requestPermission().then((perm) => {
+        if (perm === "granted") {
+          new Notification("بيتنا 🏡", { body: "تم تفعيل التنبيهات على هذا الجهاز بنجاح!" });
+        } else {
+          alert("لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح أو الجهاز.");
+        }
+      });
+    };
+
+    window.switchTab = function (tab) {
       ['shop', 'car', 'chat'].forEach(t => {
         document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById('nav-' + t);
@@ -206,28 +323,30 @@
           btn.classList.add('text-slate-500', 'font-semibold');
         }
       });
-    }
+    };
 
-    function openMemberModal() {
+    window.openMemberModal = function () {
       const box = document.getElementById('memberButtons');
-      box.innerHTML = MEMBERS.map(m => `
-        <button onclick='selectMember(${JSON.stringify(m)})' class="p-3 rounded-2xl border-2 font-bold flex items-center justify-center gap-2 transition ${state.currentMember.name === m.name ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:bg-slate-50'}">
+      box.innerHTML = MEMBERS.map((m, idx) => `
+        <button onclick="selectMemberByIndex(${idx})" class="p-3 rounded-2xl border-2 font-bold flex items-center justify-center gap-2 transition ${currentMember.name === m.name ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:bg-slate-50'}">
           <span class="text-xl">${m.emoji}</span>
           <span>${m.name}</span>
         </button>
       `).join('');
       document.getElementById('memberModal').classList.remove('hidden');
-    }
+    };
 
-    function closeMemberModal() {
+    window.closeMemberModal = function () {
       document.getElementById('memberModal').classList.add('hidden');
-    }
+    };
 
-    function selectMember(member) {
-      state.currentMember = member;
-      saveState();
-      closeMemberModal();
-    }
+    window.selectMemberByIndex = function (idx) {
+      if (!MEMBERS[idx]) return;
+      currentMember = MEMBERS[idx];
+      localStorage.setItem('baytna_member', JSON.stringify(currentMember));
+      renderAll();
+      window.closeMemberModal();
+    };
 
     function getTimeNow() {
       return new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
@@ -235,128 +354,170 @@
 
     function addItem(name, urgent = false) {
       if (!name.trim()) return;
-      state.items.unshift({
-        id: Date.now(),
-        name: name.trim(),
-        urgent,
-        done: false,
-        by: state.currentMember.name,
-        time: getTimeNow()
-      });
-      saveState();
+      const next = {
+        ...sharedData,
+        items: [
+          {
+            id: Date.now(),
+            name: name.trim(),
+            urgent,
+            done: false,
+            by: currentMember.name,
+            time: getTimeNow()
+          },
+          ...sharedData.items
+        ]
+      };
+      persistSharedData(next);
     }
 
-    function addCustomItem() {
+    window.addCustomItem = function () {
       const input = document.getElementById('customItemInput');
       const urgent = document.getElementById('urgentCheckbox').checked;
       addItem(input.value, urgent);
       input.value = '';
       document.getElementById('urgentCheckbox').checked = false;
-    }
+    };
 
-    function toggleItem(id) {
-      const item = state.items.find(i => i.id === id);
-      if (item) item.done = !item.done;
-      saveState();
-    }
+    window.toggleItem = function (id) {
+      const next = {
+        ...sharedData,
+        items: sharedData.items.map(i => i.id === id ? { ...i, done: !i.done } : i)
+      };
+      persistSharedData(next);
+    };
 
-    function deleteItem(id) {
-      state.items = state.items.filter(i => i.id !== id);
-      saveState();
-    }
+    window.deleteItem = function (id) {
+      const next = {
+        ...sharedData,
+        items: sharedData.items.filter(i => i.id !== id)
+      };
+      persistSharedData(next);
+    };
 
-    function clearDoneItems() {
-      state.items = state.items.filter(i => !i.done);
-      saveState();
-    }
+    window.clearDoneItems = function () {
+      const next = {
+        ...sharedData,
+        items: sharedData.items.filter(i => !i.done)
+      };
+      persistSharedData(next);
+    };
 
-    function addCarAlert() {
+    window.addCarAlert = function () {
       const input = document.getElementById('carAlertInput');
       if (!input.value.trim()) return;
-      state.carAlerts.unshift({
-        id: Date.now(),
-        text: input.value.trim(),
-        by: state.currentMember.name,
-        claimedBy: null,
-        done: false,
-        time: getTimeNow()
-      });
+      const next = {
+        ...sharedData,
+        carAlerts: [
+          {
+            id: Date.now(),
+            text: input.value.trim(),
+            by: currentMember.name,
+            claimedBy: null,
+            done: false,
+            time: getTimeNow()
+          },
+          ...sharedData.carAlerts
+        ]
+      };
       input.value = '';
-      saveState();
-    }
+      persistSharedData(next);
+    };
 
-    function quickCarAlert(text) {
-      state.carAlerts.unshift({
-        id: Date.now(),
-        text,
-        by: state.currentMember.name,
-        claimedBy: null,
-        done: false,
-        time: getTimeNow()
+    window.quickCarAlert = function (text) {
+      const next = {
+        ...sharedData,
+        carAlerts: [
+          {
+            id: Date.now(),
+            text,
+            by: currentMember.name,
+            claimedBy: null,
+            done: false,
+            time: getTimeNow()
+          },
+          ...sharedData.carAlerts
+        ]
+      };
+      persistSharedData(next);
+    };
+
+    window.claimCarAlert = function (id) {
+      const next = {
+        ...sharedData,
+        carAlerts: sharedData.carAlerts.map(a => a.id === id ? { ...a, claimedBy: currentMember.name } : a)
+      };
+      persistSharedData(next);
+    };
+
+    window.doneCarAlert = function (id) {
+      const next = {
+        ...sharedData,
+        carAlerts: sharedData.carAlerts.map(a => a.id === id ? { ...a, done: true } : a)
+      };
+      persistSharedData(next);
+    };
+
+    function appendChatMessage(text) {
+      if (!text.trim()) return;
+      const next = {
+        ...sharedData,
+        chats: [
+          ...sharedData.chats,
+          {
+            id: Date.now(),
+            by: currentMember.name,
+            emoji: currentMember.emoji,
+            text: text.trim(),
+            time: getTimeNow()
+          }
+        ]
+      };
+      persistSharedData(next).then(() => {
+        const box = document.getElementById('chatMessages');
+        box.scrollTop = box.scrollHeight;
       });
-      saveState();
     }
 
-    function claimCarAlert(id) {
-      const alert = state.carAlerts.find(a => a.id === id);
-      if (alert) alert.claimedBy = state.currentMember.name;
-      saveState();
-    }
-
-    function doneCarAlert(id) {
-      const alert = state.carAlerts.find(a => a.id === id);
-      if (alert) alert.done = true;
-      saveState();
-    }
-
-    function sendChat() {
+    window.sendChat = function () {
       const input = document.getElementById('chatInput');
-      if (!input.value.trim()) return;
-      state.chats.push({
-        id: Date.now(),
-        by: state.currentMember.name,
-        emoji: state.currentMember.emoji,
-        text: input.value.trim(),
-        time: getTimeNow()
-      });
+      appendChatMessage(input.value);
       input.value = '';
-      saveState();
-      const box = document.getElementById('chatMessages');
-      box.scrollTop = box.scrollHeight;
-    }
+    };
 
-    function sendQuickChat(text) {
-      state.chats.push({
-        id: Date.now(),
-        by: state.currentMember.name,
-        emoji: state.currentMember.emoji,
-        text,
-        time: getTimeNow()
-      });
-      saveState();
-      const box = document.getElementById('chatMessages');
-      box.scrollTop = box.scrollHeight;
-    }
+    window.sendQuickChat = function (text) {
+      appendChatMessage(text);
+    };
+
+    window.selectCategory = function (cat) {
+      activeCategory = cat;
+      renderCatalog();
+    };
+
+    window.quickAddCatalogItem = function (item) {
+      const urgent = document.getElementById('urgentCheckbox').checked;
+      addItem(item, urgent);
+    };
 
     function renderCatalog() {
+      const cats = Object.keys(CATALOG);
       const tabs = document.getElementById('categoryTabs');
-      tabs.innerHTML = Object.keys(CATALOG).map(cat => `
-        <button onclick="activeCategory='${cat}'; renderCatalog();" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${activeCategory === cat ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${cat}</button>
+      tabs.innerHTML = cats.map(cat => `
+        <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${activeCategory === cat ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${cat}</button>
       `).join('');
 
       const grid = document.getElementById('catalogGrid');
       grid.innerHTML = CATALOG[activeCategory].map(item => `
-        <button onclick="addItem('${item}', document.getElementById('urgentCheckbox').checked)" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ ${item}</button>
+        <button onclick="quickAddCatalogItem('${item.replace(/'/g, "\\'")}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ ${item}</button>
       `).join('');
     }
 
     function renderAll() {
-      document.getElementById('currentMemberEmoji').textContent = state.currentMember.emoji;
-      document.getElementById('currentMemberName').textContent = state.currentMember.name;
+      document.getElementById('currentMemberEmoji').textContent = currentMember.emoji;
+      document.getElementById('currentMemberName').textContent = currentMember.name;
 
-      // Shopping list (urgent first, undone first)
-      const sorted = [...state.items].sort((a, b) => (a.done - b.done) || (b.urgent - a.urgent));
-      document.getElementById('shopCount').textContent = state.items.filter(i => !i.done).length;
+      const sorted = [...sharedData.items].sort((a, b) => (a.done - b.done) || (b.urgent - a.urgent));
+      document.getElementById('shopCount').textContent = sharedData.items.filter(i => !i.done).length;
       document.getElementById('shoppingList').innerHTML = sorted.length === 0
         ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">ما في أغراض حالياً 🎉</div>`
         : sorted.map(item => `
@@ -375,8 +536,7 @@
           </div>
         `).join('');
 
-      // Car Alerts
-      const activeAlerts = state.carAlerts.filter(a => !a.done);
+      const activeAlerts = sharedData.carAlerts.filter(a => !a.done);
       const banner = document.getElementById('activeCarBanner');
       const badge = document.getElementById('carBadge');
       if (activeAlerts.length > 0) {
@@ -389,9 +549,9 @@
         badge.classList.add('hidden');
       }
 
-      document.getElementById('carAlertsList').innerHTML = state.carAlerts.length === 0
+      document.getElementById('carAlertsList').innerHTML = sharedData.carAlerts.length === 0
         ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl">لا توجد تنبيهات حالياً</div>`
-        : state.carAlerts.map(a => `
+        : sharedData.carAlerts.map(a => `
           <div class="bg-white rounded-2xl p-4 shadow-sm border ${a.done ? 'border-slate-100 opacity-50' : 'border-amber-300'}">
             <p class="font-bold text-slate-800 mb-1">${a.text}</p>
             <p class="text-xs text-slate-400 mb-3">من ${a.by} • ${a.time} ${a.claimedBy ? `• <span class="text-emerald-700 font-bold">رح يجيبهم: ${a.claimedBy}</span>` : ''}</p>
@@ -404,9 +564,8 @@
           </div>
         `).join('');
 
-      // Chat
-      document.getElementById('chatMessages').innerHTML = state.chats.map(c => {
-        const isMe = c.by === state.currentMember.name;
+      document.getElementById('chatMessages').innerHTML = sharedData.chats.map(c => {
+        const isMe = c.by === currentMember.name;
         return `
           <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
             <span class="text-[10px] text-slate-400 mb-0.5 px-1">${c.emoji} ${c.by} • ${c.time}</span>
@@ -424,4 +583,3 @@
   </script>
 </body>
 </html>
-
