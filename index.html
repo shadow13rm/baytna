@@ -85,7 +85,7 @@
     <section id="tab-car" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
         <h2 class="font-bold text-amber-900 mb-2">🚗 تنبيهات السيارة والبيت السريعة</h2>
-        <p class="text-xs text-slate-500 mb-3">اكتب تنبيه ليظهر للكل فوراً (مثل أغراض داخل السيارة).</p>
+        <p class="text-xs text-slate-500 mb-3">اكتب تنبيه ليظهر للكل فوراً، ويختفي تلقائياً بعد تأكيد الاستلام.</p>
         <div class="flex gap-2 mb-3">
           <input id="carAlertInput" type="text" placeholder="مثال: في قوارير مي بالسيارة خذوهم وإنتو مروحين" onkeydown="if(event.key==='Enter') addCarAlert()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
           <button onclick="addCarAlert()" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">نشر</button>
@@ -196,7 +196,7 @@
         { id: 2, name: 'مياه شرب', urgent: false, done: false, by: 'بابا', time: 'اليوم' }
       ],
       carAlerts: [
-        { id: 101, text: 'في قوارير مي بالسيارة، خذوهم وإنتو مروحين 💧', by: 'بابا', claimedBy: null, done: false, time: 'الآن' }
+        { id: 101, text: 'في قوارير مي بالسيارة، خذوهم وإنتو مروحين 💧', by: 'بابا', claimedBy: null, time: 'الآن' }
       ],
       chats: [
         { id: 201, by: 'ماما', emoji: '👩', text: 'يسعد مساكم، لا تنسوا الخبز وإنتو راجعين ❤️', time: '5:00 م' }
@@ -267,7 +267,7 @@
         const remote = snap.data();
         const normalized = {
           items: Array.isArray(remote.items) ? remote.items : defaultData.items,
-          carAlerts: Array.isArray(remote.carAlerts) ? remote.carAlerts : defaultData.carAlerts,
+          carAlerts: Array.isArray(remote.carAlerts) ? remote.carAlerts.filter(a => !a.done) : [],
           chats: Array.isArray(remote.chats) ? remote.chats : defaultData.chats
         };
         const prev = sharedData;
@@ -411,7 +411,6 @@
             text: input.value.trim(),
             by: currentMember.name,
             claimedBy: null,
-            done: false,
             time: getTimeNow()
           },
           ...sharedData.carAlerts
@@ -430,7 +429,6 @@
             text,
             by: currentMember.name,
             claimedBy: null,
-            done: false,
             time: getTimeNow()
           },
           ...sharedData.carAlerts
@@ -450,7 +448,15 @@
     window.doneCarAlert = function (id) {
       const next = {
         ...sharedData,
-        carAlerts: sharedData.carAlerts.map(a => a.id === id ? { ...a, done: true } : a)
+        carAlerts: sharedData.carAlerts.filter(a => a.id !== id)
+      };
+      persistSharedData(next);
+    };
+
+    window.deleteCarAlert = function (id) {
+      const next = {
+        ...sharedData,
+        carAlerts: sharedData.carAlerts.filter(a => a.id !== id)
       };
       persistSharedData(next);
     };
@@ -533,7 +539,7 @@
           </div>
         `).join('');
 
-      const activeAlerts = sharedData.carAlerts.filter(a => !a.done);
+      const activeAlerts = (sharedData.carAlerts || []).filter(a => !a.done);
       const banner = document.getElementById('activeCarBanner');
       const badge = document.getElementById('carBadge');
       if (activeAlerts.length > 0) {
@@ -546,18 +552,19 @@
         badge.classList.add('hidden');
       }
 
-      document.getElementById('carAlertsList').innerHTML = sharedData.carAlerts.length === 0
-        ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl">لا توجد تنبيهات حالياً</div>`
-        : sharedData.carAlerts.map(a => `
-          <div class="bg-white rounded-2xl p-4 shadow-sm border ${a.done ? 'border-slate-100 opacity-50' : 'border-amber-300'}">
-            <p class="font-bold text-slate-800 mb-1">${a.text}</p>
+      document.getElementById('carAlertsList').innerHTML = activeAlerts.length === 0
+        ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">لا توجد تنبيهات نشطة حالياً 🚗</div>`
+        : activeAlerts.map(a => `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-300">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <p class="font-bold text-slate-800">${a.text}</p>
+              <button onclick="deleteCarAlert(${a.id})" title="حذف التنبيه" class="text-slate-300 hover:text-rose-500 text-lg leading-none px-1 shrink-0">×</button>
+            </div>
             <p class="text-xs text-slate-400 mb-3">من ${a.by} • ${a.time} ${a.claimedBy ? `• <span class="text-emerald-700 font-bold">رح يجيبهم: ${a.claimedBy}</span>` : ''}</p>
-            ${!a.done ? `
-              <div class="flex gap-2">
-                <button onclick="claimCarAlert(${a.id})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 py-1.5 rounded-xl text-xs font-bold">رح أجيبهم أنا 🙋</button>
-                <button onclick="doneCarAlert(${a.id})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-bold">أخذتهم / تم ✅</button>
-              </div>
-            ` : `<span class="text-xs text-emerald-700 font-bold">تم الاستلام ✅</span>`}
+            <div class="flex gap-2">
+              <button onclick="claimCarAlert(${a.id})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 py-1.5 rounded-xl text-xs font-bold">رح أجيبهم أنا 🙋</button>
+              <button onclick="doneCarAlert(${a.id})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-bold">أخذتهم / تم ✅</button>
+            </div>
           </div>
         `).join('');
 
