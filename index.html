@@ -27,7 +27,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="requestNotifPermission()" id="notifBtn" title="تفعيل الإشعارات" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
+        <button onclick="requestNotifPermission()" id="notifBtn" title="تفعيل إشعارات الأغراض" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
           🔔
         </button>
         <button onclick="openMemberModal()" id="currentMemberBtn" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-full text-sm font-bold flex items-center gap-1.5 transition">
@@ -159,9 +159,6 @@
     import {
       getFirestore, doc, setDoc, onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-    import {
-      getMessaging, getToken, onMessage
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
 
     const MEMBERS = [
       { name: 'بابا', emoji: '👨' },
@@ -193,8 +190,6 @@
       measurementId: "G-7RBE9K1B17"
     };
 
-    const VAPID_KEY = "BF87TtS1SjAXc6Qr9mpZ3UJeGPdvROYmoD6V8M2JwRMgkimAmy3HDbijiPwmX1L9QwgFcHDg44dk98W6L0uxdx4";
-
     const defaultData = {
       items: [
         { id: 1, name: 'خبز عربي', urgent: true, done: false, by: 'ماما', time: 'اليوم' },
@@ -211,75 +206,48 @@
     let currentMember = JSON.parse(localStorage.getItem('baytna_member')) || MEMBERS[2];
     let sharedData = JSON.parse(localStorage.getItem('baytna_shared_cache')) || defaultData;
     let activeCategory = Object.keys(CATALOG)[0];
-    let cloudConnected = false;
     let firstSnapshotDone = false;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const hubDocRef = doc(db, "baytna_hub", "main_room");
 
-    let messaging = null;
-    try {
-      messaging = getMessaging(app);
-      onMessage(messaging, (payload) => {
-        const title = payload.notification?.title || payload.data?.title || "بيتنا 🏡";
-        const body = payload.notification?.body || payload.data?.body || "وصلك تحديث جديد";
-        if ("Notification" in window && Notification.permission === "granted") {
-          new Notification(title, { body });
-        }
-      });
-    } catch (e) {
-      console.warn("FCM init skipped on this browser:", e);
-    }
-
     function setSyncStatus(text, isOnline) {
       document.getElementById('syncStatusText').textContent = text;
-      document.getElementById('chatModeBadge').textContent = isOnline ? 'متصل بالسحابة' : 'وضع محلي';
+      document.getElementById('chatModeBadge').textContent = isOnline ? 'مزامنة مباشرة' : 'وضع محلي';
     }
 
-    function triggerLocalNotification(title, body) {
+    function triggerItemNotification(title, body) {
       if (!("Notification" in window)) return;
       if (Notification.permission === "granted") {
         new Notification(title, { body });
       }
     }
 
-    function notifyOnChanges(oldData, newData) {
+    function notifyOnNewItems(oldData, newData) {
       if (!firstSnapshotDone) return;
-      if (newData.chats.length > oldData.chats.length) {
-        const lastMsg = newData.chats[newData.chats.length - 1];
-        if (lastMsg && lastMsg.by !== currentMember.name) {
-          triggerLocalNotification(`تشات بيتنا - ${lastMsg.by}`, lastMsg.text);
-        }
-      }
-      if (newData.carAlerts.length > oldData.carAlerts.length) {
-        const lastAlert = newData.carAlerts[0];
-        if (lastAlert && lastAlert.by !== currentMember.name) {
-          triggerLocalNotification(`تنبيه سيارة - ${lastAlert.by}`, lastAlert.text);
-        }
-      }
-      if (newData.items.length > oldData.items.length) {
-        const lastItem = newData.items[0];
-        if (lastItem && lastItem.urgent && lastItem.by !== currentMember.name) {
-          triggerLocalNotification(`مطلوب اليوم ضروري 🔥`, `${lastItem.name} (بواسطة ${lastItem.by})`);
+      const oldItems = Array.isArray(oldData.items) ? oldData.items : [];
+      const newItems = Array.isArray(newData.items) ? newData.items : [];
+      if (newItems.length > oldItems.length) {
+        const lastItem = newItems[0];
+        if (lastItem && lastItem.by !== currentMember.name) {
+          const prefix = lastItem.urgent ? "مطلوب اليوم ضروري 🔥" : "غرض جديد في بيتنا 🛒";
+          triggerItemNotification(prefix, `${lastItem.name} (أضافه ${lastItem.by})`);
         }
       }
     }
 
     async function persistSharedData(nextData) {
-      const prevData = sharedData;
       sharedData = nextData;
       localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
       renderAll();
 
       try {
         await setDoc(hubDocRef, sharedData, { merge: true });
-        cloudConnected = true;
         setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
       } catch (err) {
         console.error("Firestore write error:", err);
         setSyncStatus('حفظ محلي (تحقق من صلاحيات Firestore Rules)', false);
-        notifyOnChanges(prevData, nextData);
       }
     }
 
@@ -294,14 +262,12 @@
         const prev = sharedData;
         sharedData = normalized;
         localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
-        cloudConnected = true;
         setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
-        notifyOnChanges(prev, normalized);
+        notifyOnNewItems(prev, normalized);
         firstSnapshotDone = true;
         renderAll();
       } else {
         setDoc(hubDocRef, defaultData).then(() => {
-          cloudConnected = true;
           firstSnapshotDone = true;
           setSyncStatus('مرتبط بالسحابة (تمت تهيئة الغرفة)', true);
         }).catch(() => {
@@ -316,29 +282,6 @@
       renderAll();
     });
 
-    async function registerAndSaveFcmToken() {
-      if (!("serviceWorker" in navigator) || !messaging) return false;
-      try {
-        const registration = await navigator.serviceWorker.register("/baytna/firebase-messaging-sw.js");
-        const token = await getToken(messaging, {
-          vapidKey: VAPID_KEY,
-          serviceWorkerRegistration: registration
-        });
-        if (token) {
-          await setDoc(doc(db, "fcm_tokens", token), {
-            token,
-            member: currentMember.name,
-            updatedAt: new Date().toISOString()
-          });
-          localStorage.setItem("baytna_fcm_token", token);
-          return true;
-        }
-      } catch (err) {
-        console.error("FCM token error:", err);
-      }
-      return false;
-    }
-
     window.requestNotifPermission = async function () {
       if (!("Notification" in window)) {
         alert("هذا المتصفح لا يدعم الإشعارات المباشرة. افتح الرابط من Safari (iPhone) أو Chrome (Android) وأضفه للشاشة الرئيسية.");
@@ -346,11 +289,8 @@
       }
       const perm = await Notification.requestPermission();
       if (perm === "granted") {
-        const ok = await registerAndSaveFcmToken();
         new Notification("بيتنا 🏡", {
-          body: ok
-            ? "تم تفعيل الإشعارات وربط هذا الجهاز بنجاح!"
-            : "تم السماح بالإشعارات على الجهاز (تحقق من ملف firebase-messaging-sw.js)."
+          body: "تم تفعيل إشعارات إضافة الأغراض بنجاح!"
         });
       } else {
         alert("لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح أو الجهاز.");
@@ -390,9 +330,6 @@
       if (!MEMBERS[idx]) return;
       currentMember = MEMBERS[idx];
       localStorage.setItem('baytna_member', JSON.stringify(currentMember));
-      if ("Notification" in window && Notification.permission === "granted") {
-        registerAndSaveFcmToken();
-      }
       renderAll();
       window.closeMemberModal();
     };
