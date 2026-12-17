@@ -27,7 +27,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="requestNotifPermission()" id="notifBtn" title="تفعيل إشعارات الأغراض" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
+        <button onclick="requestNotifPermission()" id="notifBtn" title="تفعيل الإشعارات" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
           🔔
         </button>
         <button onclick="openMemberModal()" id="currentMemberBtn" class="bg-emerald-800 hover:bg-emerald-900 px-3 py-1.5 rounded-full text-sm font-bold flex items-center gap-1.5 transition">
@@ -217,22 +217,33 @@
       document.getElementById('chatModeBadge').textContent = isOnline ? 'مزامنة مباشرة' : 'وضع محلي';
     }
 
-    function triggerItemNotification(title, body) {
+    function triggerAlertNotification(title, body) {
       if (!("Notification" in window)) return;
       if (Notification.permission === "granted") {
         new Notification(title, { body });
       }
     }
 
-    function notifyOnNewItems(oldData, newData) {
+    function notifyOnUpdates(oldData, newData) {
       if (!firstSnapshotDone) return;
+
       const oldItems = Array.isArray(oldData.items) ? oldData.items : [];
       const newItems = Array.isArray(newData.items) ? newData.items : [];
       if (newItems.length > oldItems.length) {
         const lastItem = newItems[0];
         if (lastItem && lastItem.by !== currentMember.name) {
           const prefix = lastItem.urgent ? "مطلوب اليوم ضروري 🔥" : "غرض جديد في بيتنا 🛒";
-          triggerItemNotification(prefix, `${lastItem.name} (أضافه ${lastItem.by})`);
+          triggerAlertNotification(prefix, `${lastItem.name} (أضافه ${lastItem.by})`);
+          return;
+        }
+      }
+
+      const oldAlerts = Array.isArray(oldData.carAlerts) ? oldData.carAlerts : [];
+      const newAlerts = Array.isArray(newData.carAlerts) ? newData.carAlerts : [];
+      if (newAlerts.length > oldAlerts.length) {
+        const lastAlert = newAlerts[0];
+        if (lastAlert && lastAlert.by !== currentMember.name) {
+          triggerAlertNotification(`تنبيه سيارة - ${lastAlert.by} 🚗`, lastAlert.text);
         }
       }
     }
@@ -263,7 +274,7 @@
         sharedData = normalized;
         localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
         setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
-        notifyOnNewItems(prev, normalized);
+        notifyOnUpdates(prev, normalized);
         firstSnapshotDone = true;
         renderAll();
       } else {
@@ -290,7 +301,7 @@
       const perm = await Notification.requestPermission();
       if (perm === "granted") {
         new Notification("بيتنا 🏡", {
-          body: "تم تفعيل إشعارات إضافة الأغراض بنجاح!"
+          body: "تم تفعيل إشعارات الأغراض والسيارة بنجاح!"
         });
       } else {
         alert("لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح أو الجهاز.");
