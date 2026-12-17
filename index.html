@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#047857" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="بيتنا" />
   <title>بيتنا - تطبيق العيلة</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -221,18 +224,30 @@
     const db = getFirestore(app);
     const hubDocRef = doc(db, "baytna_hub", "main_room");
 
-    isSupported().then((supported) => {
-      if (supported) {
-        messagingInstance = getMessaging(app);
-        onMessage(messagingInstance, (payload) => {
-          const title = payload?.notification?.title || "بيتنا 🏡";
-          const body = payload?.notification?.body || "";
-          if (Notification.permission === "granted" && body) {
-            new Notification(title, { body });
+    async function getMessagingSafely() {
+      if (messagingInstance) return messagingInstance;
+      const supported = await isSupported().catch(() => false);
+      if (!supported) return null;
+      messagingInstance = getMessaging(app);
+      onMessage(messagingInstance, async (payload) => {
+        const title = payload?.notification?.title || payload?.data?.title || "بيتنا 🏡";
+        const body = payload?.notification?.body || payload?.data?.body || "";
+        if (!body) return;
+        try {
+          if ("serviceWorker" in navigator) {
+            const reg = await navigator.serviceWorker.ready;
+            await reg.showNotification(title, { body, icon: "/baytna/icon-192.png" });
+            return;
           }
-        });
-      }
-    }).catch(() => {});
+        } catch (_) {}
+        if ("Notification" in window && Notification.permission === "granted") {
+          try { new Notification(title, { body }); } catch (_) {}
+        }
+      });
+      return messagingInstance;
+    }
+
+    getMessagingSafely();
 
     function setSyncStatus(text, isOnline) {
       document.getElementById('syncStatusText').textContent = text;
@@ -285,23 +300,41 @@
     }
 
     async function registerFcmTokenIfPermitted() {
-      if (!messagingInstance || Notification.permission !== "granted") return false;
+      if (!("serviceWorker" in navigator)) {
+        return { ok: false, reason: "Service Worker غير مدعوم في هذا المتصفح." };
+      }
+      if (!("Notification" in window) || Notification.permission !== "granted") {
+        return { ok: false, reason: "لم يتم منح إذن الإشعارات بعد." };
+      }
+
       try {
-        const reg = await navigator.serviceWorker.register("/baytna/firebase-messaging-sw.js");
-        const token = await getToken(messagingInstance, {
+        const messaging = await getMessagingSafely();
+        if (!messaging) {
+          return { ok: false, reason: "Firebase Messaging غير مدعوم في هذه الجلسة (تأكد من iOS 16.4+ وفتح التطبيق من الشاشة الرئيسية)." };
+        }
+
+        await navigator.serviceWorker.register("/baytna/firebase-messaging-sw.js", { scope: "/baytna/" });
+        const readyReg = await navigator.serviceWorker.ready;
+
+        const token = await getToken(messaging, {
           vapidKey: VAPID_KEY,
-          serviceWorkerRegistration: reg
+          serviceWorkerRegistration: readyReg
         });
-        if (!token) return false;
+
+        if (!token) {
+          return { ok: false, reason: "لم يتم توليد FCM Token من Firebase." };
+        }
+
         await setDoc(doc(db, "fcm_tokens", token), {
           token,
           member: currentMember.name,
           updatedAt: Date.now()
         }, { merge: true });
-        return true;
+
+        return { ok: true, token };
       } catch (err) {
         console.error("FCM token registration failed:", err);
-        return false;
+        return { ok: false, reason: err?.message || String(err) };
       }
     }
 
@@ -351,19 +384,23 @@
 
     window.requestNotifPermission = async function () {
       if (!("Notification" in window)) {
-        alert("هذا المتصفح لا يدعم الإشعارات المباشرة. افتح الرابط من Safari (iPhone) أو Chrome (Android) وأضفه للشاشة الرئيسية.");
+        alert("واجهة Notification غير متاحة هنا. تأكد أنك فتحت التطبيق من أيقونة الشاشة الرئيسية على iOS 16.4+ وليس من تبويب مقيد.");
         return;
       }
-      const perm = await Notification.requestPermission();
+
+      const perm = Notification.permission === "granted"
+        ? "granted"
+        : await Notification.requestPermission();
+
       if (perm === "granted") {
-        const saved = await registerFcmTokenIfPermitted();
-        new Notification("بيتنا 🏡", {
-          body: saved
-            ? "تم تفعيل الإشعارات وحفظ رمز الجهاز بنجاح!"
-            : "تم السماح بالإشعارات (تحقق من ملف firebase-messaging-sw.js)."
-        });
+        const res = await registerFcmTokenIfPermitted();
+        if (res.ok) {
+          alert(`تم تفعيل الإشعارات وحفظ رمز الجهاز بنجاح باسم (${currentMember.name})!`);
+        } else {
+          alert(`تم السماح بالإشعارات لكن فشل حفظ Token:\n${res.reason}`);
+        }
       } else {
-        alert("لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح أو الجهاز.");
+        alert("لم يتم السماح بالإشعارات. فعّلها من Settings ← Notifications على الآيفون.");
       }
     };
 
