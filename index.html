@@ -158,25 +158,32 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getFirestore, doc, setDoc, onSnapshot
+      getFirestore, doc, setDoc, getDocs, collection, onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getMessaging, getToken, onMessage, isSupported
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-messaging.js";
+
+    const WORKER_NOTIFY_URL = "https://baytna-notifier.amr-msallam2006.workers.dev";
+    const VAPID_KEY = "BF87TtS1SjAXc6Qr9mpZ3UJeGPdvROYmoD6V8M2JwRMgkimAmy3HDbijiPwmX1L9QwgFcHDg44dk98W6L0uxdx4";
 
     const MEMBERS = [
       { name: 'بابا', emoji: '👨' },
       { name: 'ماما', emoji: '👩' },
       { name: 'عمرو', emoji: '👦' },
       { name: 'لمار', emoji: '👧' },
-      { name: 'سوار', emoji: '👧' }
+      { name: 'سوار', emoji: '👧' },
+      { name: 'ضيف', emoji: '🧑' }
     ];
 
     const CATALOG = {
-      'خبز ومخبوزات': ['خبز عربي', 'خبز حمام', 'خبز توست', 'كعك', 'خبز بيرقر'],
-      'خضار وفواكه': ['بندورة', 'خيار', 'بطاطا', 'بصل', 'ثوم', 'ليمون', 'تفاح', 'موز', 'برتقال', 'خس', 'بقدونس', 'نعنع'],
+      'خبز ومخبوزات': ['خبز عربي', 'خبز حمام', 'خبز توست', 'كعك', 'صمون'],
+      'خضار وفواكه': ['بندورة', 'خيار', 'بطاطا', 'بصل', 'ثوم', 'ليمون', 'تفاح', 'موز', 'برتقال', 'خس', 'بقدونس', 'نعناع'],
       'ألبان وأجبان': ['لبن', 'حليب', 'جبنة بيضاء', 'جبنة شيدر', 'لبنة', 'زبدة', 'قشطة', 'بيض'],
       'بقالة ومعلبات': ['رز', 'سكر', 'طحين', 'زيت قلي', 'زيت زيتون', 'معكرونة', 'صلصة بندورة', 'تونة', 'حمص معلب', 'فول', 'شاي', 'قهوة', 'ملح'],
-      'لحوم ودواجن': ['دجاج', 'لحمة', 'نقانق', 'مرتديلا'],
-      'مشروبات': ['مي', 'عصير', 'بيبسي', 'شاي'],
-      'منظفات': ['سائل جلي', 'مسحوق غسيل', 'كلور', 'محارم', 'أكياس نفايات', 'صابون', 'شامبو', 'معجون أسنان'],
+      'لحوم ودواجن': ['دجاج', 'لحمة مفرومة', 'لحمة شقف', 'نقانق', 'مرتديلا'],
+      'مشروبات': ['مياه شرب', 'عصير', 'بيبسي', 'شاي مثلج'],
+      'منظفات': ['سائل جلي', 'مسحوق غسيل', 'كلور', 'محارم', 'أكياس نفايات', 'صابون يدين', 'شامبو', 'معجون أسنان'],
       'تسالي': ['شيبس', 'شوكولاتة', 'بسكوت', 'مكسرات', 'علكة']
     };
 
@@ -208,11 +215,24 @@
     let activeCategory = Object.keys(CATALOG)[0];
     let activeTab = 'shop';
     let lastSeenChatId = Number(localStorage.getItem('baytna_last_seen_chat_id')) || 0;
-    let firstSnapshotDone = false;
+    let messagingInstance = null;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const hubDocRef = doc(db, "baytna_hub", "main_room");
+
+    isSupported().then((supported) => {
+      if (supported) {
+        messagingInstance = getMessaging(app);
+        onMessage(messagingInstance, (payload) => {
+          const title = payload?.notification?.title || "بيتنا 🏡";
+          const body = payload?.notification?.body || "";
+          if (Notification.permission === "granted" && body) {
+            new Notification(title, { body });
+          }
+        });
+      }
+    }).catch(() => {});
 
     function setSyncStatus(text, isOnline) {
       document.getElementById('syncStatusText').textContent = text;
@@ -241,38 +261,51 @@
       }
     }
 
-    function triggerAlertNotification(title, body) {
-      if (!("Notification" in window)) return;
-      if (Notification.permission === "granted") {
-        new Notification(title, { body });
+    async function sendPushViaWorker(title, body, senderName) {
+      if (!WORKER_NOTIFY_URL) return;
+      try {
+        const snap = await getDocs(collection(db, "fcm_tokens"));
+        const targetTokens = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d?.token && d?.member !== senderName) {
+            targetTokens.push(d.token);
+          }
+        });
+        if (targetTokens.length === 0) return;
+
+        await fetch(WORKER_NOTIFY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, body, tokens: targetTokens })
+        });
+      } catch (err) {
+        console.error("Worker push error:", err);
       }
     }
 
-    function notifyOnUpdates(oldData, newData) {
-      if (!firstSnapshotDone) return;
-
-      const oldItems = Array.isArray(oldData.items) ? oldData.items : [];
-      const newItems = Array.isArray(newData.items) ? newData.items : [];
-      if (newItems.length > oldItems.length) {
-        const lastItem = newItems[0];
-        if (lastItem && lastItem.by !== currentMember.name) {
-          const prefix = lastItem.urgent ? "مطلوب اليوم ضروري 🔥" : "غرض جديد في بيتنا 🛒";
-          triggerAlertNotification(prefix, `${lastItem.name} (أضافه ${lastItem.by})`);
-          return;
-        }
-      }
-
-      const oldAlerts = Array.isArray(oldData.carAlerts) ? oldData.carAlerts : [];
-      const newAlerts = Array.isArray(newData.carAlerts) ? newData.carAlerts : [];
-      if (newAlerts.length > oldAlerts.length) {
-        const lastAlert = newAlerts[0];
-        if (lastAlert && lastAlert.by !== currentMember.name) {
-          triggerAlertNotification(`تنبيه سيارة - ${lastAlert.by} 🚗`, lastAlert.text);
-        }
+    async function registerFcmTokenIfPermitted() {
+      if (!messagingInstance || Notification.permission !== "granted") return false;
+      try {
+        const reg = await navigator.serviceWorker.register("/baytna/firebase-messaging-sw.js");
+        const token = await getToken(messagingInstance, {
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: reg
+        });
+        if (!token) return false;
+        await setDoc(doc(db, "fcm_tokens", token), {
+          token,
+          member: currentMember.name,
+          updatedAt: Date.now()
+        }, { merge: true });
+        return true;
+      } catch (err) {
+        console.error("FCM token registration failed:", err);
+        return false;
       }
     }
 
-    async function persistSharedData(nextData) {
+    async function persistSharedData(nextData, pushPayload = null) {
       sharedData = nextData;
       localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
       renderAll();
@@ -280,6 +313,9 @@
       try {
         await setDoc(hubDocRef, sharedData, { merge: true });
         setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
+        if (pushPayload) {
+          await sendPushViaWorker(pushPayload.title, pushPayload.body, pushPayload.senderName);
+        }
       } catch (err) {
         console.error("Firestore write error:", err);
         setSyncStatus('حفظ محلي (تحقق من صلاحيات Firestore Rules)', false);
@@ -289,33 +325,26 @@
     onSnapshot(hubDocRef, (snap) => {
       if (snap.exists()) {
         const remote = snap.data();
-        const normalized = {
+        sharedData = {
           items: Array.isArray(remote.items) ? remote.items : defaultData.items,
           carAlerts: Array.isArray(remote.carAlerts) ? remote.carAlerts.filter(a => !a.done) : [],
           chats: Array.isArray(remote.chats) ? remote.chats : defaultData.chats
         };
-        const prev = sharedData;
-        sharedData = normalized;
         localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
         if (activeTab === 'chat') {
           markChatsAsRead();
         }
         setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
-        notifyOnUpdates(prev, normalized);
-        firstSnapshotDone = true;
         renderAll();
       } else {
         setDoc(hubDocRef, defaultData).then(() => {
-          firstSnapshotDone = true;
           setSyncStatus('مرتبط بالسحابة (تمت تهيئة الغرفة)', true);
         }).catch(() => {
-          firstSnapshotDone = true;
           setSyncStatus('وضع محلي مؤقت (فعّل قواعد Firestore)', false);
         });
       }
     }, (error) => {
       console.error("Firestore listen error:", error);
-      firstSnapshotDone = true;
       setSyncStatus('وضع محلي (تحقق من قواعد Firestore)', false);
       renderAll();
     });
@@ -327,8 +356,11 @@
       }
       const perm = await Notification.requestPermission();
       if (perm === "granted") {
+        const saved = await registerFcmTokenIfPermitted();
         new Notification("بيتنا 🏡", {
-          body: "تم تفعيل إشعارات الأغراض والسيارة بنجاح!"
+          body: saved
+            ? "تم تفعيل الإشعارات وحفظ رمز الجهاز بنجاح!"
+            : "تم السماح بالإشعارات (تحقق من ملف firebase-messaging-sw.js)."
         });
       } else {
         alert("لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح أو الجهاز.");
@@ -375,6 +407,7 @@
       if (!MEMBERS[idx]) return;
       currentMember = MEMBERS[idx];
       localStorage.setItem('baytna_member', JSON.stringify(currentMember));
+      registerFcmTokenIfPermitted();
       renderAll();
       window.closeMemberModal();
     };
@@ -384,13 +417,14 @@
     }
 
     function addItem(name, urgent = false) {
-      if (!name.trim()) return;
+      const clean = name.trim();
+      if (!clean) return;
       const next = {
         ...sharedData,
         items: [
           {
             id: Date.now(),
-            name: name.trim(),
+            name: clean,
             urgent,
             done: false,
             by: currentMember.name,
@@ -399,7 +433,11 @@
           ...sharedData.items
         ]
       };
-      persistSharedData(next);
+      persistSharedData(next, {
+        title: urgent ? "مطلوب اليوم ضروري 🔥" : "غرض جديد في بيتنا 🛒",
+        body: `${clean} (أضافه ${currentMember.name})`,
+        senderName: currentMember.name
+      });
     }
 
     window.addCustomItem = function () {
@@ -434,15 +472,15 @@
       persistSharedData(next);
     };
 
-    window.addCarAlert = function () {
-      const input = document.getElementById('carAlertInput');
-      if (!input.value.trim()) return;
+    function publishCarAlert(text) {
+      const clean = text.trim();
+      if (!clean) return;
       const next = {
         ...sharedData,
         carAlerts: [
           {
             id: Date.now(),
-            text: input.value.trim(),
+            text: clean,
             by: currentMember.name,
             claimedBy: null,
             time: getTimeNow()
@@ -450,25 +488,21 @@
           ...sharedData.carAlerts
         ]
       };
+      persistSharedData(next, {
+        title: `تنبيه سيارة - ${currentMember.name} 🚗`,
+        body: clean,
+        senderName: currentMember.name
+      });
+    }
+
+    window.addCarAlert = function () {
+      const input = document.getElementById('carAlertInput');
+      publishCarAlert(input.value);
       input.value = '';
-      persistSharedData(next);
     };
 
     window.quickCarAlert = function (text) {
-      const next = {
-        ...sharedData,
-        carAlerts: [
-          {
-            id: Date.now(),
-            text,
-            by: currentMember.name,
-            claimedBy: null,
-            time: getTimeNow()
-          },
-          ...sharedData.carAlerts
-        ]
-      };
-      persistSharedData(next);
+      publishCarAlert(text);
     };
 
     window.claimCarAlert = function (id) {
