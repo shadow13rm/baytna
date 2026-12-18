@@ -14,12 +14,21 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
-  const title = payload.notification?.title || payload.data?.title || "بيتنا 🏡";
-  const body = payload.notification?.body || payload.data?.body || "وصلك تحديث جديد";
-  self.registration.showNotification(title, {
+  // إذا كانت الرسالة تحتوي على notification، تعرضها firebase-messaging-compat تلقائياً
+  if (payload?.notification) {
+    return;
+  }
+
+  const title = payload?.data?.title || "بيتنا 🏡";
+  const body = payload?.data?.body || "وصلك تحديث جديد";
+  const tag = payload?.data?.tag || `${title}::${body}`;
+
+  return self.registration.showNotification(title, {
     body,
     icon: "/baytna/icon-192.png",
-    data: payload.data || {}
+    tag,
+    renotify: false,
+    data: payload?.data || {}
   });
 });
 
