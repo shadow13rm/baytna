@@ -161,7 +161,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import {
-      getFirestore, doc, setDoc, getDocs, collection, onSnapshot
+      getFirestore, doc, setDoc, deleteDoc, getDocs, collection, onSnapshot
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
     import {
       getMessaging, getToken, onMessage, isSupported
@@ -219,6 +219,8 @@
     let activeTab = 'shop';
     let lastSeenChatId = Number(localStorage.getItem('baytna_last_seen_chat_id')) || 0;
     let messagingInstance = null;
+    let lastShownPushKey = '';
+    let lastShownPushAt = 0;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -233,15 +235,24 @@
         const title = payload?.notification?.title || payload?.data?.title || "بيتنا 🏡";
         const body = payload?.notification?.body || payload?.data?.body || "";
         if (!body) return;
+
+        const pushKey = `${title}::${body}`;
+        const now = Date.now();
+        if (pushKey === lastShownPushKey && now - lastShownPushAt < 4000) {
+          return;
+        }
+        lastShownPushKey = pushKey;
+        lastShownPushAt = now;
+
         try {
           if ("serviceWorker" in navigator) {
             const reg = await navigator.serviceWorker.ready;
-            await reg.showNotification(title, { body, icon: "/baytna/icon-192.png" });
+            await reg.showNotification(title, { body, icon: "/baytna/icon-192.png", tag: pushKey, renotify: false });
             return;
           }
         } catch (_) {}
         if ("Notification" in window && Notification.permission === "granted") {
-          try { new Notification(title, { body }); } catch (_) {}
+          try { new Notification(title, { body, tag: pushKey }); } catch (_) {}
         }
       });
       return messagingInstance;
@@ -280,13 +291,14 @@
       if (!WORKER_NOTIFY_URL) return;
       try {
         const snap = await getDocs(collection(db, "fcm_tokens"));
-        const targetTokens = [];
+        const tokenSet = new Set();
         snap.forEach((docSnap) => {
           const d = docSnap.data();
           if (d?.token && d?.member !== senderName) {
-            targetTokens.push(d.token);
+            tokenSet.add(d.token);
           }
         });
+        const targetTokens = Array.from(tokenSet);
         if (targetTokens.length === 0) return;
 
         await fetch(WORKER_NOTIFY_URL, {
@@ -297,6 +309,22 @@
       } catch (err) {
         console.error("Worker push error:", err);
       }
+    }
+
+    async function cleanupDuplicateMemberTokens(activeToken, memberName) {
+      try {
+        const snap = await getDocs(collection(db, "fcm_tokens"));
+        const deletes = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d?.member === memberName && d?.token && d.token !== activeToken) {
+            deletes.push(deleteDoc(doc(db, "fcm_tokens", docSnap.id)));
+          }
+        });
+        if (deletes.length > 0) {
+          await Promise.allSettled(deletes);
+        }
+      } catch (_) {}
     }
 
     async function registerFcmTokenIfPermitted() {
@@ -330,6 +358,8 @@
           member: currentMember.name,
           updatedAt: Date.now()
         }, { merge: true });
+
+        await cleanupDuplicateMemberTokens(token, currentMember.name);
 
         return { ok: true, token };
       } catch (err) {
