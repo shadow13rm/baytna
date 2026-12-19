@@ -266,13 +266,21 @@
       measurementId: "G-7RBE9K1B17"
     };
 
+    function buildMemberKey(familyId, memberName) {
+      return `${familyId}::${String(memberName || '').trim()}`;
+    }
+
+    function buildTokenDocId(familyId, token) {
+      return `${familyId}_${token}`;
+    }
+
     function getDefaultDataForFamily(familyObj) {
       const firstMember = familyObj.members[0];
       return {
         items: [],
         carAlerts: [],
         chats: [
-          { id: 1, by: firstMember.name, emoji: firstMember.emoji, text: 'أهلاً بالجميع في تطبيق بيتنا 🏡', time: 'اليوم' }
+          { id: 1, by: firstMember.name, byKey: buildMemberKey(familyObj.id, firstMember.name), emoji: firstMember.emoji, text: 'أهلاً بالجميع في تطبيق بيتنا 🏡', time: 'اليوم' }
         ]
       };
     }
@@ -430,9 +438,13 @@
 
     function updateChatBadge() {
       const chats = Array.isArray(sharedData.chats) ? sharedData.chats : [];
+      const myKey = buildMemberKey(currentFamily.id, currentMember.name);
       const unreadCount = activeTab === 'chat'
         ? 0
-        : chats.filter(c => (Number(c.id) || 0) > lastSeenChatId && c.by !== currentMember.name).length;
+        : chats.filter(c => {
+            if ((Number(c.id) || 0) <= lastSeenChatId) return false;
+            return c.byKey ? c.byKey !== myKey : c.by !== currentMember.name;
+          }).length;
       const badge = document.getElementById('chatBadge');
       if (unreadCount > 0) {
         badge.classList.remove('hidden');
@@ -447,10 +459,12 @@
       try {
         const snap = await getDocs(collection(db, "fcm_tokens"));
         const tokenSet = new Set();
+        const senderKey = buildMemberKey(currentFamily.id, senderName);
         snap.forEach((docSnap) => {
           const d = docSnap.data();
           const docFamily = d?.familyId || "RM_129";
-          if (d?.token && docFamily === currentFamily.id && d?.member !== senderName) {
+          const docMemberKey = d?.memberKey || buildMemberKey(docFamily, d?.member);
+          if (d?.token && docFamily === currentFamily.id && docMemberKey !== senderKey) {
             tokenSet.add(d.token);
           }
         });
@@ -471,10 +485,12 @@
       try {
         const snap = await getDocs(collection(db, "fcm_tokens"));
         const deletes = [];
+        const targetMemberKey = buildMemberKey(familyId, memberName);
         snap.forEach((docSnap) => {
           const d = docSnap.data();
           const docFamily = d?.familyId || "RM_129";
-          if (d?.member === memberName && docFamily === familyId && d?.token && d.token !== activeToken) {
+          const docMemberKey = d?.memberKey || buildMemberKey(docFamily, d?.member);
+          if (docFamily === familyId && docMemberKey === targetMemberKey && d?.token && d.token !== activeToken) {
             deletes.push(deleteDoc(doc(db, "fcm_tokens", docSnap.id)));
           }
         });
@@ -510,9 +526,11 @@
           return { ok: false, reason: "لم يتم توليد FCM Token من Firebase." };
         }
 
-        await setDoc(doc(db, "fcm_tokens", token), {
+        const tokenDocId = buildTokenDocId(currentFamily.id, token);
+        await setDoc(doc(db, "fcm_tokens", tokenDocId), {
           token,
           member: currentMember.name,
+          memberKey: buildMemberKey(currentFamily.id, currentMember.name),
           familyId: currentFamily.id,
           updatedAt: Date.now()
         }, { merge: true });
@@ -677,6 +695,7 @@
             urgent,
             done: false,
             by: currentMember.name,
+            byKey: buildMemberKey(currentFamily.id, currentMember.name),
             time: getTimeNow()
           },
           ...sharedData.items
@@ -736,6 +755,7 @@
             id: Date.now(),
             text: clean,
             by: currentMember.name,
+            byKey: buildMemberKey(currentFamily.id, currentMember.name),
             claimedBy: null,
             time: getTimeNow()
           },
@@ -793,6 +813,7 @@
           {
             id: msgId,
             by: currentMember.name,
+            byKey: buildMemberKey(currentFamily.id, currentMember.name),
             emoji: currentMember.emoji,
             text: text.trim(),
             time: getTimeNow()
@@ -902,8 +923,9 @@
           </div>
         `).join('');
 
+      const myKey = buildMemberKey(currentFamily.id, currentMember.name);
       document.getElementById('chatMessages').innerHTML = sharedData.chats.map(c => {
-        const isMe = c.by === currentMember.name;
+        const isMe = c.byKey ? c.byKey === myKey : c.by === currentMember.name;
         return `
           <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
             <span class="text-[10px] text-slate-400 mb-0.5 px-1">${c.emoji} ${c.by} • ${c.time}</span>
