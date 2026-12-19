@@ -25,7 +25,6 @@
         <span class="text-2xl shrink-0">🏡</span>
         <div class="truncate">
           <h1 class="text-lg font-extrabold leading-tight">بيتنا</h1>
-          <p id="syncStatusText" class="text-[11px] text-emerald-100 truncate">جاري الاتصال بالسحابة...</p>
         </div>
       </div>
 
@@ -57,19 +56,36 @@
     <section id="tab-shop" class="space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-100">
         <h2 class="font-bold text-emerald-900 mb-3 flex items-center gap-2">🛒 أضف غرض للبيت أو الدكان</h2>
-        <div class="flex gap-2 mb-2.5">
-          <input id="customItemInput" type="text" placeholder="اكتب اسم الغرض (مثلاً: خبز حمام، لبن...)" onkeydown="if(event.key==='Enter') addCustomItem()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <div class="flex flex-col sm:flex-row gap-2 mb-2.5">
+          <input id="customItemInput" type="text" placeholder="اسم الغرض (مثلاً: خبز حمام، لبن...)" onkeydown="if(event.key==='Enter') addCustomItem()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <input id="customQtyInput" type="text" value="1" placeholder="الكمية" onkeydown="if(event.key==='Enter') addCustomItem()" class="w-full sm:w-24 border border-slate-200 rounded-xl px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <button onclick="addCustomItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">إضافة</button>
         </div>
-        <label class="inline-flex items-center gap-2 text-sm font-semibold text-rose-600 cursor-pointer select-none">
-          <input id="urgentCheckbox" type="checkbox" class="w-4 h-4 accent-rose-600 rounded">
-          مطلوب اليوم ضروري! 🔥
-        </label>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2">
+            <label for="targetMemberSelect" class="text-xs font-bold text-slate-600">لمين يجيبه؟</label>
+            <select id="targetMemberSelect" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="الكل">الكل (العيلة)</option>
+              <option value="بابا">بابا</option>
+              <option value="ماما">ماما</option>
+              <option value="عمرو">عمرو</option>
+              <option value="لمار">لمار</option>
+              <option value="سوار">سوار</option>
+              <option value="ضيف">ضيف</option>
+            </select>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-sm font-semibold text-rose-600 cursor-pointer select-none">
+            <input id="urgentCheckbox" type="checkbox" class="w-4 h-4 accent-rose-600 rounded">
+            مطلوب اليوم ضروري! 🔥
+          </label>
+        </div>
       </div>
 
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="font-bold text-slate-800 text-sm">⚡ الأغراض الجاهزة (اضغط للإضافة السريعة)</h3>
+          <h3 class="font-bold text-slate-800 text-sm">⚡ الأغراض الجاهزة (تأخذ الكمية والشخص المحددين)</h3>
         </div>
         <div id="categoryTabs" class="flex gap-2 overflow-x-auto hide-scrollbar pb-2 mb-2"></div>
         <div id="catalogGrid" class="flex flex-wrap gap-2"></div>
@@ -108,7 +124,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden">
         <div class="bg-emerald-50 px-4 py-2.5 border-b border-emerald-100 flex items-center justify-between">
           <h2 class="font-bold text-emerald-900 text-sm">💬 شات العيلة</h2>
-          <span id="chatModeBadge" class="text-xs text-emerald-700 font-semibold">مزامنة مباشرة</span>
+          <span id="chatModeBadge" class="text-xs text-emerald-700 font-semibold">مباشر</span>
         </div>
 
         <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
@@ -202,8 +218,8 @@
 
     const defaultData = {
       items: [
-        { id: 1, name: 'خبز عربي', urgent: true, done: false, by: 'ماما', time: 'اليوم' },
-        { id: 2, name: 'مياه شرب', urgent: false, done: false, by: 'بابا', time: 'اليوم' }
+        { id: 1, name: 'خبز عربي', qty: '1', assignedTo: 'الكل', urgent: true, done: false, by: 'ماما', time: 'اليوم' },
+        { id: 2, name: 'مياه شرب', qty: '1', assignedTo: 'الكل', urgent: false, done: false, by: 'بابا', time: 'اليوم' }
       ],
       carAlerts: [
         { id: 101, text: 'في قوارير مي بالسيارة، خذوهم وإنتو مروحين 💧', by: 'بابا', claimedBy: null, time: 'الآن' }
@@ -261,8 +277,9 @@
     getMessagingSafely();
 
     function setSyncStatus(text, isOnline) {
-      document.getElementById('syncStatusText').textContent = text;
-      document.getElementById('chatModeBadge').textContent = isOnline ? 'مزامنة مباشرة' : 'وضع محلي';
+      const statusEl = document.getElementById('syncStatusText');
+      if (statusEl) statusEl.textContent = text;
+      document.getElementById('chatModeBadge').textContent = isOnline ? 'مباشر' : 'محلي';
     }
 
     function markChatsAsRead() {
@@ -375,13 +392,13 @@
 
       try {
         await setDoc(hubDocRef, sharedData, { merge: true });
-        setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
+        setSyncStatus('متصل', true);
         if (pushPayload) {
           await sendPushViaWorker(pushPayload.title, pushPayload.body, pushPayload.senderName);
         }
       } catch (err) {
         console.error("Firestore write error:", err);
-        setSyncStatus('حفظ محلي (تحقق من صلاحيات Firestore Rules)', false);
+        setSyncStatus('محلي', false);
       }
     }
 
@@ -397,18 +414,18 @@
         if (activeTab === 'chat') {
           markChatsAsRead();
         }
-        setSyncStatus('مرتبط بالسحابة (الكل يشوف التحديثات)', true);
+        setSyncStatus('متصل', true);
         renderAll();
       } else {
         setDoc(hubDocRef, defaultData).then(() => {
-          setSyncStatus('مرتبط بالسحابة (تمت تهيئة الغرفة)', true);
+          setSyncStatus('متصل', true);
         }).catch(() => {
-          setSyncStatus('وضع محلي مؤقت (فعّل قواعد Firestore)', false);
+          setSyncStatus('محلي', false);
         });
       }
     }, (error) => {
       console.error("Firestore listen error:", error);
-      setSyncStatus('وضع محلي (تحقق من قواعد Firestore)', false);
+      setSyncStatus('محلي', false);
       renderAll();
     });
 
@@ -483,15 +500,32 @@
       return new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function addItem(name, urgent = false) {
+    function getSelectedQty() {
+      const qtyInput = document.getElementById('customQtyInput');
+      const raw = qtyInput ? qtyInput.value.trim() : '1';
+      return raw || '1';
+    }
+
+    function getSelectedAssignedTo() {
+      const selectEl = document.getElementById('targetMemberSelect');
+      return selectEl ? selectEl.value : 'الكل';
+    }
+
+    function addItem(name, urgent = false, qty = '1', assignedTo = 'الكل') {
       const clean = name.trim();
       if (!clean) return;
+      const cleanQty = String(qty || '1').trim() || '1';
+      const cleanAssigned = String(assignedTo || 'الكل').trim() || 'الكل';
+      const assignedLabel = cleanAssigned === 'الكل' ? 'للجميع' : `مخصص لـ: ${cleanAssigned}`;
+
       const next = {
         ...sharedData,
         items: [
           {
             id: Date.now(),
             name: clean,
+            qty: cleanQty,
+            assignedTo: cleanAssigned,
             urgent,
             done: false,
             by: currentMember.name,
@@ -502,7 +536,7 @@
       };
       persistSharedData(next, {
         title: urgent ? "مطلوب اليوم ضروري 🔥" : "غرض جديد في بيتنا 🛒",
-        body: `${clean} (أضافه ${currentMember.name})`,
+        body: `${clean} (الكمية: ${cleanQty}) • ${assignedLabel} — أضافه ${currentMember.name}`,
         senderName: currentMember.name
       });
     }
@@ -510,8 +544,13 @@
     window.addCustomItem = function () {
       const input = document.getElementById('customItemInput');
       const urgent = document.getElementById('urgentCheckbox').checked;
-      addItem(input.value, urgent);
+      const qty = getSelectedQty();
+      const assignedTo = getSelectedAssignedTo();
+      addItem(input.value, urgent, qty, assignedTo);
       input.value = '';
+      if (document.getElementById('customQtyInput')) {
+        document.getElementById('customQtyInput').value = '1';
+      }
       document.getElementById('urgentCheckbox').checked = false;
     };
 
@@ -637,7 +676,9 @@
 
     window.quickAddCatalogItem = function (item) {
       const urgent = document.getElementById('urgentCheckbox').checked;
-      addItem(item, urgent);
+      const qty = getSelectedQty();
+      const assignedTo = getSelectedAssignedTo();
+      addItem(item, urgent, qty, assignedTo);
     };
 
     function renderCatalog() {
@@ -661,21 +702,27 @@
       document.getElementById('shopCount').textContent = sharedData.items.filter(i => !i.done).length;
       document.getElementById('shoppingList').innerHTML = sorted.length === 0
         ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">ما في أغراض حالياً 🎉</div>`
-        : sorted.map(item => `
+        : sorted.map(item => {
+          const qtyText = item.qty || '1';
+          const assignedText = item.assignedTo && item.assignedTo !== 'الكل' ? `مخصص لـ: ${item.assignedTo}` : 'للجميع';
+          return `
           <div class="bg-white rounded-2xl p-3 shadow-sm border flex items-center justify-between gap-2 ${item.urgent && !item.done ? 'border-rose-300 bg-rose-50/40' : 'border-slate-100'} ${item.done ? 'opacity-55' : ''}">
             <div onclick="toggleItem(${item.id})" class="flex items-center gap-3 cursor-pointer flex-1">
               <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${item.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'}">${item.done ? '✓' : ''}</div>
               <div>
-                <p class="font-bold text-sm ${item.done ? 'line-through text-slate-500' : 'text-slate-800'}">
-                  ${item.name}
-                  ${item.urgent && !item.done ? '<span class="mr-1 text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full">ضروري اليوم 🔥</span>' : ''}
+                <p class="font-bold text-sm flex flex-wrap items-center gap-1.5 ${item.done ? 'line-through text-slate-500' : 'text-slate-800'}">
+                  <span>${item.name}</span>
+                  <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full font-extrabold">الكمية: ${qtyText}</span>
+                  <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold">${assignedText}</span>
+                  ${item.urgent && !item.done ? '<span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full">ضروري اليوم 🔥</span>' : ''}
                 </p>
-                <p class="text-[11px] text-slate-400">بواسطة ${item.by} • ${item.time}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">بواسطة ${item.by} • ${item.time}</p>
               </div>
             </div>
             <button onclick="deleteItem(${item.id})" class="text-slate-300 hover:text-rose-500 text-lg px-2">×</button>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
       const activeAlerts = (sharedData.carAlerts || []).filter(a => !a.done);
       const banner = document.getElementById('activeCarBanner');
