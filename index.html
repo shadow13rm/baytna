@@ -7,6 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="بيتنا" />
+  <link rel="apple-touch-icon" href="/baytna/icon-192.png" />
+  <link rel="icon" type="image/png" href="/baytna/icon-192.png" />
   <title>بيتنا - تطبيق العيلة</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -18,17 +20,53 @@
 </head>
 <body class="bg-amber-50/60 text-slate-800 min-h-screen flex flex-col">
 
+  <!-- Login / Family Switcher Screen -->
+  <div id="loginScreen" class="hidden fixed inset-0 bg-emerald-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-100 my-auto">
+      <div class="text-center mb-5">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-700 text-white text-3xl flex items-center justify-center mx-auto mb-2 shadow">🏡</div>
+        <h2 class="text-xl font-extrabold text-slate-900">تسجيل الدخول إلى بيتنا</h2>
+        <p class="text-xs text-slate-500 mt-1">أدخل اسمك (اليوزر نيم) والباسورد الخاص بعيلتك</p>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="loginNameInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">الاسم (اليوزر نيم)</label>
+          <input id="loginNameInput" type="text" placeholder="اكتب اسمك هنا..." onkeydown="if(event.key==='Enter') submitLogin()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <div>
+          <label for="loginPasswordInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">الباسورد (كلمة سر العيلة)</label>
+          <input id="loginPasswordInput" type="password" placeholder="أدخل باسورد العيلة..." onkeydown="if(event.key==='Enter') submitLogin()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"></p>
+
+        <button onclick="submitLogin()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl font-extrabold text-sm shadow transition">
+          دخول 🚀
+        </button>
+
+        <button id="cancelLoginBtn" onclick="closeLoginModal()" class="hidden w-full py-1.5 text-xs font-bold text-slate-500 hover:text-slate-800">
+          إلغاء والعودة
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Header -->
   <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span class="text-2xl shrink-0">🏡</span>
         <div class="truncate">
-          <h1 class="text-lg font-extrabold leading-tight">بيتنا</h1>
+          <h1 id="headerAppTitle" class="text-lg font-extrabold leading-tight truncate">بيتنا</h1>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="openLoginModal()" title="تبديل العيلة أو تسجيل الخروج" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
+          🔁
+        </button>
         <button onclick="requestNotifPermission()" id="notifBtn" title="تفعيل الإشعارات" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
           🔔
         </button>
@@ -67,12 +105,6 @@
             <label for="targetMemberSelect" class="text-xs font-bold text-slate-600">لمين يجيبه؟</label>
             <select id="targetMemberSelect" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <option value="الكل">الكل (العيلة)</option>
-              <option value="بابا">بابا</option>
-              <option value="ماما">ماما</option>
-              <option value="عمرو">عمرو</option>
-              <option value="لمار">لمار</option>
-              <option value="سوار">سوار</option>
-              <option value="ضيف">ضيف</option>
             </select>
           </div>
 
@@ -85,7 +117,7 @@
 
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="font-bold text-slate-800 text-sm">⚡ الأغراض الجاهزة </h3>
+          <h3 class="font-bold text-slate-800 text-sm">⚡ الأغراض الجاهزة (تأخذ الكمية والشخص المحددين)</h3>
         </div>
         <div id="categoryTabs" class="flex gap-2 overflow-x-auto hide-scrollbar pb-2 mb-2"></div>
         <div id="catalogGrid" class="flex flex-wrap gap-2"></div>
@@ -168,7 +200,7 @@
   <div id="memberModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl">
       <h3 class="text-lg font-extrabold text-slate-900 mb-1 text-center">مين اللي بيستخدم التطبيق؟</h3>
-      <p class="text-xs text-slate-500 mb-4 text-center">اختر اسمك ليظهر مع طلباتك ورسائلك</p>
+      <p class="text-xs text-slate-500 mb-4 text-center">اختر اسمك من أفراد العيلة الحالية</p>
       <div id="memberButtons" class="grid grid-cols-2 gap-2.5"></div>
       <button onclick="closeMemberModal()" class="mt-4 w-full py-2 text-sm font-bold text-slate-500 hover:text-slate-800">إغلاق</button>
     </div>
@@ -186,20 +218,39 @@
     const WORKER_NOTIFY_URL = "https://baytna-notifier.amr-msallam2006.workers.dev";
     const VAPID_KEY = "BF87TtS1SjAXc6Qr9mPZ3UJeGPdvROYmOd6V8M2JwRMgkimAmy3HDbijiPwmX1L9QwGfcHDg44dk98W6LOuxdx4";
 
-    const MEMBERS = [
-      { name: 'بابا', emoji: '👨' },
-      { name: 'ماما', emoji: '👩' },
-      { name: 'عمرو', emoji: '👦' },
-      { name: 'لمار', emoji: '👧' },
-      { name: 'سوار', emoji: '👧' }
+    const FAMILIES = [
+      {
+        id: "RM_129",
+        label: "عيلة بيتنا",
+        password: "RM129",
+        members: [
+          { name: 'عمرو', emoji: '👦' },
+          { name: 'سوار', emoji: '👧' },
+          { name: 'لمار', emoji: '👧' },
+          { name: 'ماما', emoji: '👩' },
+          { name: 'بابا', emoji: '👨' }
+        ]
+      },
+      {
+        id: "Yaseen11",
+        label: "العيلة الثانية",
+        password: "Yaseen11",
+        members: [
+          { name: 'رندة', emoji: '👩' },
+          { name: 'ريتال', emoji: '👧' },
+          { name: 'عمرو', emoji: '👦' },
+          { name: 'آدم', emoji: '👦' },
+          { name: 'محمد', emoji: '👨' }
+        ]
+      }
     ];
 
     const CATALOG = {
-      'خبز ومخبوزات': ['خبز', 'خبز حمام', 'خبز توست', 'كعك', 'خبز بيرقر'],
+      'خبز ومخبوزات': ['خبز عربي', 'خبز حمام', 'خبز توست', 'كعك', 'صمون'],
       'خضار وفواكه': ['بندورة', 'خيار', 'بطاطا', 'بصل', 'ثوم', 'ليمون', 'تفاح', 'موز', 'برتقال', 'خس', 'بقدونس', 'نعناع'],
       'ألبان وأجبان': ['لبن', 'حليب', 'جبنة بيضاء', 'جبنة شيدر', 'لبنة', 'زبدة', 'قشطة', 'بيض'],
-      'بقالة ومعلبات': ['رز', 'سكر', 'طحين', 'زيت قلي', 'زيت زيتون', 'معكرونة', 'صلصة بندورة', 'تونة', 'حمص', 'فول', 'شاي', 'قهوة', 'ملح'],
-      'لحوم ودواجن': ['دجاج', 'لحمة', 'نقانق', 'مرتديلا'],
+      'بقالة ومعلبات': ['رز', 'سكر', 'طحين', 'زيت قلي', 'زيت زيتون', 'معكرونة', 'صلصة بندورة', 'تونة', 'حمص معلب', 'فول', 'شاي', 'قهوة', 'ملح'],
+      'لحوم ودواجن': ['دجاج', 'لحمة مفرومة', 'لحمة شقف', 'نقانق', 'مرتديلا'],
       'مشروبات': ['مياه شرب', 'عصير', 'بيبسي', 'شاي مثلج'],
       'منظفات': ['سائل جلي', 'مسحوق غسيل', 'كلور', 'محارم', 'أكياس نفايات', 'صابون يدين', 'شامبو', 'معجون أسنان'],
       'تسالي': ['شيبس', 'شوكولاتة', 'بسكوت', 'مكسرات', 'علكة']
@@ -215,31 +266,121 @@
       measurementId: "G-7RBE9K1B17"
     };
 
-    const defaultData = {
-      items: [
-        { id: 1, name: 'خبز عربي', qty: '1', assignedTo: 'الكل', urgent: true, done: false, by: 'ماما', time: 'اليوم' },
-        { id: 2, name: 'مياه شرب', qty: '1', assignedTo: 'الكل', urgent: false, done: false, by: 'بابا', time: 'اليوم' }
-      ],
-      carAlerts: [
-        { id: 101, text: 'في قوارير مي بالسيارة، خذوهم وإنتو مروحين 💧', by: 'بابا', claimedBy: null, time: 'الآن' }
-      ],
-      chats: [
-        { id: 201, by: 'ماما', emoji: '👩', text: 'يسعد مساكم، لا تنسوا الخبز وإنتو راجعين ❤️', time: '5:00 م' }
-      ]
-    };
+    function getDefaultDataForFamily(familyObj) {
+      const firstMember = familyObj.members[0];
+      return {
+        items: [],
+        carAlerts: [],
+        chats: [
+          { id: 1, by: firstMember.name, emoji: firstMember.emoji, text: 'أهلاً بالجميع في تطبيق بيتنا 🏡', time: 'اليوم' }
+        ]
+      };
+    }
 
-    let currentMember = JSON.parse(localStorage.getItem('baytna_member')) || MEMBERS[2];
-    let sharedData = JSON.parse(localStorage.getItem('baytna_shared_cache')) || defaultData;
+    function getFamilyById(familyId) {
+      return FAMILIES.find(f => f.id === familyId) || FAMILIES[0];
+    }
+
+    let currentFamilyId = localStorage.getItem('baytna_family_id') || FAMILIES[0].id;
+    let currentFamily = getFamilyById(currentFamilyId);
+    let currentMember = JSON.parse(localStorage.getItem('baytna_member')) || currentFamily.members[0];
+    let isLoggedIn = localStorage.getItem('baytna_logged_in') === '1';
+
+    function getCacheKey(familyId) {
+      return `baytna_shared_cache_${familyId}`;
+    }
+
+    let sharedData = JSON.parse(localStorage.getItem(getCacheKey(currentFamily.id))) || getDefaultDataForFamily(currentFamily);
     let activeCategory = Object.keys(CATALOG)[0];
     let activeTab = 'shop';
-    let lastSeenChatId = Number(localStorage.getItem('baytna_last_seen_chat_id')) || 0;
+    let lastSeenChatId = Number(localStorage.getItem(`baytna_last_seen_chat_${currentFamily.id}`)) || 0;
     let messagingInstance = null;
     let lastShownPushKey = '';
     let lastShownPushAt = 0;
+    let unsubscribeRoom = null;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    const hubDocRef = doc(db, "baytna_hub", "main_room");
+
+    function getRoomDocRef() {
+      return doc(db, "baytna_hub", currentFamily.id);
+    }
+
+    function populateAssignedToSelect() {
+      const selectEl = document.getElementById('targetMemberSelect');
+      if (!selectEl) return;
+      const prev = selectEl.value;
+      selectEl.innerHTML = `<option value="الكل">الكل (العيلة)</option>` +
+        currentFamily.members.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+      if ([...selectEl.options].some(o => o.value === prev)) {
+        selectEl.value = prev;
+      }
+    }
+
+    window.openLoginModal = function () {
+      document.getElementById('loginErrorMsg').classList.add('hidden');
+      document.getElementById('loginNameInput').value = isLoggedIn ? currentMember.name : '';
+      document.getElementById('loginPasswordInput').value = '';
+      document.getElementById('cancelLoginBtn').classList.toggle('hidden', !isLoggedIn);
+      document.getElementById('loginScreen').classList.remove('hidden');
+    };
+
+    window.closeLoginModal = function () {
+      if (!isLoggedIn) return;
+      document.getElementById('loginScreen').classList.add('hidden');
+    };
+
+    window.submitLogin = function () {
+      const nameInput = document.getElementById('loginNameInput').value.trim();
+      const passInput = document.getElementById('loginPasswordInput').value.trim();
+      const errEl = document.getElementById('loginErrorMsg');
+
+      errEl.classList.add('hidden');
+
+      if (!nameInput || !passInput) {
+        errEl.textContent = "يرجى إدخال الاسم والباسورد.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const matchedFamily = FAMILIES.find(
+        f => f.password.toLowerCase() === passInput.replace(/\s+/g, '').toLowerCase()
+      );
+
+      if (!matchedFamily) {
+        errEl.textContent = "الباسورد غير صحيح. تأكد من كلمة سر العيلة.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const matchedMember = matchedFamily.members.find(
+        m => m.name.trim() === nameInput
+      );
+
+      if (!matchedMember) {
+        errEl.textContent = "الاسم غير موجود ضمن أفراد هذه العيلة.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentFamily = matchedFamily;
+      currentFamilyId = matchedFamily.id;
+      currentMember = matchedMember;
+      isLoggedIn = true;
+
+      localStorage.setItem('baytna_family_id', currentFamily.id);
+      localStorage.setItem('baytna_member', JSON.stringify(currentMember));
+      localStorage.setItem('baytna_logged_in', '1');
+
+      sharedData = JSON.parse(localStorage.getItem(getCacheKey(currentFamily.id))) || getDefaultDataForFamily(currentFamily);
+      lastSeenChatId = Number(localStorage.getItem(`baytna_last_seen_chat_${currentFamily.id}`)) || 0;
+
+      document.getElementById('loginScreen').classList.add('hidden');
+      populateAssignedToSelect();
+      subscribeToFamilyRoom();
+      registerFcmTokenIfPermitted();
+      renderAll();
+    };
 
     async function getMessagingSafely() {
       if (messagingInstance) return messagingInstance;
@@ -276,8 +417,6 @@
     getMessagingSafely();
 
     function setSyncStatus(text, isOnline) {
-      const statusEl = document.getElementById('syncStatusText');
-      if (statusEl) statusEl.textContent = text;
       document.getElementById('chatModeBadge').textContent = isOnline ? 'مباشر' : 'محلي';
     }
 
@@ -285,7 +424,7 @@
       const chats = Array.isArray(sharedData.chats) ? sharedData.chats : [];
       if (chats.length > 0) {
         lastSeenChatId = Math.max(...chats.map(c => Number(c.id) || 0));
-        localStorage.setItem('baytna_last_seen_chat_id', String(lastSeenChatId));
+        localStorage.setItem(`baytna_last_seen_chat_${currentFamily.id}`, String(lastSeenChatId));
       }
     }
 
@@ -310,7 +449,8 @@
         const tokenSet = new Set();
         snap.forEach((docSnap) => {
           const d = docSnap.data();
-          if (d?.token && d?.member !== senderName) {
+          const docFamily = d?.familyId || "RM_129";
+          if (d?.token && docFamily === currentFamily.id && d?.member !== senderName) {
             tokenSet.add(d.token);
           }
         });
@@ -327,13 +467,14 @@
       }
     }
 
-    async function cleanupDuplicateMemberTokens(activeToken, memberName) {
+    async function cleanupDuplicateMemberTokens(activeToken, memberName, familyId) {
       try {
         const snap = await getDocs(collection(db, "fcm_tokens"));
         const deletes = [];
         snap.forEach((docSnap) => {
           const d = docSnap.data();
-          if (d?.member === memberName && d?.token && d.token !== activeToken) {
+          const docFamily = d?.familyId || "RM_129";
+          if (d?.member === memberName && docFamily === familyId && d?.token && d.token !== activeToken) {
             deletes.push(deleteDoc(doc(db, "fcm_tokens", docSnap.id)));
           }
         });
@@ -372,10 +513,11 @@
         await setDoc(doc(db, "fcm_tokens", token), {
           token,
           member: currentMember.name,
+          familyId: currentFamily.id,
           updatedAt: Date.now()
         }, { merge: true });
 
-        await cleanupDuplicateMemberTokens(token, currentMember.name);
+        await cleanupDuplicateMemberTokens(token, currentMember.name, currentFamily.id);
 
         return { ok: true, token };
       } catch (err) {
@@ -386,11 +528,11 @@
 
     async function persistSharedData(nextData, pushPayload = null) {
       sharedData = nextData;
-      localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
+      localStorage.setItem(getCacheKey(currentFamily.id), JSON.stringify(sharedData));
       renderAll();
 
       try {
-        await setDoc(hubDocRef, sharedData, { merge: true });
+        await setDoc(getRoomDocRef(), sharedData, { merge: true });
         setSyncStatus('متصل', true);
         if (pushPayload) {
           await sendPushViaWorker(pushPayload.title, pushPayload.body, pushPayload.senderName);
@@ -401,32 +543,39 @@
       }
     }
 
-    onSnapshot(hubDocRef, (snap) => {
-      if (snap.exists()) {
-        const remote = snap.data();
-        sharedData = {
-          items: Array.isArray(remote.items) ? remote.items : defaultData.items,
-          carAlerts: Array.isArray(remote.carAlerts) ? remote.carAlerts.filter(a => !a.done) : [],
-          chats: Array.isArray(remote.chats) ? remote.chats : defaultData.chats
-        };
-        localStorage.setItem('baytna_shared_cache', JSON.stringify(sharedData));
-        if (activeTab === 'chat') {
-          markChatsAsRead();
-        }
-        setSyncStatus('متصل', true);
-        renderAll();
-      } else {
-        setDoc(hubDocRef, defaultData).then(() => {
-          setSyncStatus('متصل', true);
-        }).catch(() => {
-          setSyncStatus('محلي', false);
-        });
+    function subscribeToFamilyRoom() {
+      if (typeof unsubscribeRoom === "function") {
+        unsubscribeRoom();
       }
-    }, (error) => {
-      console.error("Firestore listen error:", error);
-      setSyncStatus('محلي', false);
-      renderAll();
-    });
+      const roomRef = getRoomDocRef();
+      const fallback = getDefaultDataForFamily(currentFamily);
+      unsubscribeRoom = onSnapshot(roomRef, (snap) => {
+        if (snap.exists()) {
+          const remote = snap.data();
+          sharedData = {
+            items: Array.isArray(remote.items) ? remote.items : fallback.items,
+            carAlerts: Array.isArray(remote.carAlerts) ? remote.carAlerts.filter(a => !a.done) : [],
+            chats: Array.isArray(remote.chats) ? remote.chats : fallback.chats
+          };
+          localStorage.setItem(getCacheKey(currentFamily.id), JSON.stringify(sharedData));
+          if (activeTab === 'chat') {
+            markChatsAsRead();
+          }
+          setSyncStatus('متصل', true);
+          renderAll();
+        } else {
+          setDoc(roomRef, fallback).then(() => {
+            setSyncStatus('متصل', true);
+          }).catch(() => {
+            setSyncStatus('محلي', false);
+          });
+        }
+      }, (error) => {
+        console.error("Firestore listen error:", error);
+        setSyncStatus('محلي', false);
+        renderAll();
+      });
+    }
 
     window.requestNotifPermission = async function () {
       if (!("Notification" in window)) {
@@ -473,7 +622,7 @@
 
     window.openMemberModal = function () {
       const box = document.getElementById('memberButtons');
-      box.innerHTML = MEMBERS.map((m, idx) => `
+      box.innerHTML = currentFamily.members.map((m, idx) => `
         <button onclick="selectMemberByIndex(${idx})" class="p-3 rounded-2xl border-2 font-bold flex items-center justify-center gap-2 transition ${currentMember.name === m.name ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:bg-slate-50'}">
           <span class="text-xl">${m.emoji}</span>
           <span>${m.name}</span>
@@ -487,8 +636,8 @@
     };
 
     window.selectMemberByIndex = function (idx) {
-      if (!MEMBERS[idx]) return;
-      currentMember = MEMBERS[idx];
+      if (!currentFamily.members[idx]) return;
+      currentMember = currentFamily.members[idx];
       localStorage.setItem('baytna_member', JSON.stringify(currentMember));
       registerFcmTokenIfPermitted();
       renderAll();
@@ -651,7 +800,7 @@
         ]
       };
       lastSeenChatId = msgId;
-      localStorage.setItem('baytna_last_seen_chat_id', String(lastSeenChatId));
+      localStorage.setItem(`baytna_last_seen_chat_${currentFamily.id}`, String(lastSeenChatId));
       persistSharedData(next).then(() => {
         const box = document.getElementById('chatMessages');
         box.scrollTop = box.scrollHeight;
@@ -694,6 +843,7 @@
     }
 
     function renderAll() {
+      document.getElementById('headerAppTitle').textContent = 'بيتنا';
       document.getElementById('currentMemberEmoji').textContent = currentMember.emoji;
       document.getElementById('currentMemberName').textContent = currentMember.name;
 
@@ -768,6 +918,12 @@
       renderCatalog();
     }
 
+    populateAssignedToSelect();
+    if (!isLoggedIn) {
+      window.openLoginModal();
+    } else {
+      subscribeToFamilyRoom();
+    }
     renderAll();
   </script>
 </body>
