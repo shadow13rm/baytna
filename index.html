@@ -24,7 +24,7 @@
   <div id="loginScreen" class="hidden fixed inset-0 bg-emerald-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-100 my-auto">
       <div class="text-center mb-5">
-        <div class="w-14 h-14 rounded-2xl bg-emerald-700 text-white text-3xl flex items-center justify-center mx-auto mb-2 shadow">🏡</div>
+        <img src="/baytna/icon-192.png" alt="Baytna Logo" class="w-16 h-16 rounded-2xl object-cover mx-auto mb-2 shadow" />
         <h2 id="loginTitleText" class="text-xl font-extrabold text-slate-900">تسجيل الدخول إلى بيتنا</h2>
         <p id="loginSubtitleText" class="text-xs text-slate-500 mt-1">أدخل اسمك (اليوزر نيم) والباسورد الخاص بعيلتك</p>
       </div>
@@ -57,7 +57,7 @@
   <header class="bg-emerald-700 text-white shadow-md sticky top-0 z-30">
     <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <span class="text-2xl shrink-0">🏡</span>
+        <img src="/baytna/icon-192.png" alt="Baytna" class="w-8 h-8 rounded-lg object-cover shrink-0 shadow-sm" />
         <div class="truncate">
           <h1 id="headerAppTitle" class="text-lg font-extrabold leading-tight truncate">بيتنا</h1>
         </div>
@@ -219,6 +219,145 @@
     const WORKER_NOTIFY_URL = "https://baytna-notifier.amr-msallam2006.workers.dev";
     const VAPID_KEY = "BF87TtS1SjAXc6Qr9mPZ3UJeGPdvROYmOd6V8M2JwRMgkimAmy3HDbijiPwmX1L9QwGfcHDg44dk98W6LOuxdx4";
 
+    const FAMILIES = [
+      {
+        id: "RM_129",
+        label: "عيلة بيتنا",
+        password: "RM129",
+        members: [
+          { name: 'عمرو', enName: 'Amr', aliases: ['عمرو', 'amr'], emoji: '👦' },
+          { name: 'سوار', enName: 'Siwar', aliases: ['سوار', 'siwar'], emoji: '👧' },
+          { name: 'لمار', enName: 'Lamar', aliases: ['لمار', 'lamar'], emoji: '👧' },
+          { name: 'ماما', enName: 'Mama', aliases: ['ماما', 'mama', 'mom'], emoji: '👩' },
+          { name: 'بابا', enName: 'Baba', aliases: ['بابا', 'baba', 'dad'], emoji: '👨' }
+        ]
+      },
+      {
+        id: "Yaseen11",
+        label: "العيلة الثانية",
+        password: "Yaseen11",
+        members: [
+          { name: 'رندة', enName: 'Randa', aliases: ['رندة', 'رنده', 'randa'], emoji: '👩' },
+          { name: 'ريتال', enName: 'Rital', aliases: ['ريتال', 'rital'], emoji: '👧' },
+          { name: 'عمرو', enName: 'Amr', aliases: ['عمرو', 'amr'], emoji: '👦' },
+          { name: 'آدم', enName: 'Adam', aliases: ['آدم', 'ادم', 'adam'], emoji: '👦' },
+          { name: 'محمد', enName: 'Mohammad', aliases: ['محمد', 'mohammad', 'mohammed', 'muhammad'], emoji: '👨' }
+        ]
+      }
+    ];
+
+    const CATALOG_ITEMS = [
+      { arCat: 'خبز ومخبوزات', enCat: 'Bakery & Bread', arName: 'خبز عربي', enName: 'Arabic Bread' },
+      { arCat: 'خبز ومخبوزات', enCat: 'Bakery & Bread', arName: 'خبز حمام', enName: 'Hammam Bread' },
+      { arCat: 'خبز ومخبوزات', enCat: 'Bakery & Bread', arName: 'خبز توست', enName: 'Toast Bread' },
+      { arCat: 'خبز ومخبوزات', enCat: 'Bakery & Bread', arName: 'كعك', enName: 'Kaak' },
+      { arCat: 'خبز ومخبوزات', enCat: 'Bakery & Bread', arName: 'صمون', enName: 'Samoon' },
+
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'بندورة', enName: 'Tomatoes' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'خيار', enName: 'Cucumbers' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'بطاطا', enName: 'Potatoes' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'بصل', enName: 'Onions' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'ثوم', enName: 'Garlic' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'ليمون', enName: 'Lemons' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'تفاح', enName: 'Apples' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'موز', enName: 'Bananas' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'برتقال', enName: 'Oranges' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'خس', enName: 'Lettuce' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'بقدونس', enName: 'Parsley' },
+      { arCat: 'خضار وفواكه', enCat: 'Fruits & Veggies', arName: 'نعناع', enName: 'Mint' },
+
+      { arCat: 'ألبان وأجبان', enCat: 'Dairy & Cheese', arName: 'لبن', enName: 'Yogurt' },
+      { arCat: 'ألبان وأجبان', enCat: 'Dairy & Cheese', arName: 'حليب', enName: 'Milk' },
+      { arCat: 'ألبان وأجبان', enCat: 'Dairy & Cheese', arName: 'جبنة بيضاء', enName: 'White Cheese' },
+      { arCat: 'ألبان وأجبان', enCat: 'Dairy & Cheese', arName: 'جبنة شيدر', enName: 'Cheddar Cheese' },
+      { arCat: 'ألبان وأجبان', enCat: 'Dairy & Cheese', arName: 'لبنة', enName: 'Labneh' },
+      { arCat: 'ألبان وأجبان', enCat: 'Dairy & Cheese', arName: 'زبدة', enName: 'Butter' },
+      { arCat: 'ألبان وأجبان', enCat: 'Dairy & Cheese', arName: 'قشطة', enName: 'Cream' },
+      { arCat: 'ألبان وأجبان', enCat: 'Dairy & Cheese', arName: 'بيض', enName: 'Eggs' },
+
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'رز', enName: 'Rice' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'سكر', enName: 'Sugar' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'طحين', enName: 'Flour' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'زيت قلي', enName: 'Frying Oil' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'زيت زيتون', enName: 'Olive Oil' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'معكرونة', enName: 'Pasta' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'صلصة بندورة', enName: 'Tomato Paste' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'تونة', enName: 'Tuna' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'حمص معلب', enName: 'Canned Chickpeas' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'فول', enName: 'Fava Beans' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'شاي', enName: 'Tea' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'قهوة', enName: 'Coffee' },
+      { arCat: 'بقالة ومعلبات', enCat: 'Pantry & Canned', arName: 'ملح', enName: 'Salt' },
+
+      { arCat: 'لحوم ودواجن', enCat: 'Meat & Poultry', arName: 'دجاج', enName: 'Chicken' },
+      { arCat: 'لحوم ودواجن', enCat: 'Meat & Poultry', arName: 'لحمة مفرومة', enName: 'Minced Meat' },
+      { arCat: 'لحوم ودواجن', enCat: 'Meat & Poultry', arName: 'لحمة شقف', enName: 'Cubed Meat' },
+      { arCat: 'لحوم ودواجن', enCat: 'Meat & Poultry', arName: 'نقانق', enName: 'Sausages' },
+      { arCat: 'لحوم ودواجن', enCat: 'Meat & Poultry', arName: 'مرتديلا', enName: 'Mortadella' },
+
+      { arCat: 'مشروبات', enCat: 'Drinks', arName: 'مياه شرب', enName: 'Drinking Water' },
+      { arCat: 'مشروبات', enCat: 'Drinks', arName: 'عصير', enName: 'Juice' },
+      { arCat: 'مشروبات', enCat: 'Drinks', arName: 'بيبسي', enName: 'Pepsi' },
+      { arCat: 'مشروبات', enCat: 'Drinks', arName: 'شاي مثلج', enName: 'Iced Tea' },
+
+      { arCat: 'منظفات', enCat: 'Cleaning', arName: 'سائل جلي', enName: 'Dish Soap' },
+      { arCat: 'منظفات', enCat: 'Cleaning', arName: 'مسحوق غسيل', enName: 'Laundry Detergent' },
+      { arCat: 'منظفات', enCat: 'Cleaning', arName: 'كلور', enName: 'Bleach' },
+      { arCat: 'منظفات', enCat: 'Cleaning', arName: 'محارم', enName: 'Tissues' },
+      { arCat: 'منظفات', enCat: 'Cleaning', arName: 'أكياس نفايات', enName: 'Trash Bags' },
+      { arCat: 'منظفات', enCat: 'Cleaning', arName: 'صابون يدين', enName: 'Hand Soap' },
+      { arCat: 'منظفات', enCat: 'Cleaning', arName: 'شامبو', enName: 'Shampoo' },
+      { arCat: 'منظفات', enCat: 'Cleaning', arName: 'معجون أسنان', enName: 'Toothpaste' },
+
+      { arCat: 'تسالي', enCat: 'Snacks', arName: 'شيبس', enName: 'Chips' },
+      { arCat: 'تسالي', enCat: 'Snacks', arName: 'شوكولاتة', enName: 'Chocolate' },
+      { arCat: 'تسالي', enCat: 'Snacks', arName: 'بسكوت', enName: 'Biscuits' },
+      { arCat: 'تسالي', enCat: 'Snacks', arName: 'مكسرات', enName: 'Nuts' },
+      { arCat: 'تسالي', enCat: 'Snacks', arName: 'علكة', enName: 'Gum' }
+    ];
+
+    const QUICK_CAR_PRESETS = [
+      {
+        arBtn: '💧 قوارير مي بالسيارة',
+        enBtn: '💧 Water in car',
+        arText: 'في قوارير مي بالسيارة، خذوهم وإنتو مروحين 💧',
+        enText: 'Water bottles in the car, bring them up on your way home 💧'
+      },
+      {
+        arBtn: '📦 أغراض بالشنطة',
+        enBtn: '📦 Trunk items',
+        arText: 'في أغراض بالشنطة الخلفية للسيارة 📦',
+        enText: 'There are items in the car trunk 📦'
+      },
+      {
+        arBtn: '📬 طرد بالسيارة',
+        enBtn: '📬 Parcel in car',
+        arText: 'في طرد وصلني، حدا يطلع فيه معاه 📬',
+        enText: 'A parcel arrived for me, someone bring it up please 📬'
+      }
+    ];
+
+    const QUICK_CHAT_PRESETS = [
+      {
+        arBtn: 'أنا عند الدكان، بدكم إشي؟',
+        enBtn: 'At the store, need anything?',
+        arText: 'أنا عند الدكان، بدكم إشي؟ 🛒',
+        enText: "I'm at the store, need anything? 🛒"
+      },
+      {
+        arBtn: 'رح أجيبهم وأنا مروح',
+        enBtn: 'Grabbing it on my way home',
+        arText: 'رح أجيبهم وأنا مروح 👍',
+        enText: "I'll grab it on my way home 👍"
+      },
+      {
+        arBtn: 'تمام، وصلت البيت',
+        enBtn: 'Made it home',
+        arText: 'تمام، وصلت البيت 🏡',
+        enText: 'Got it, made it home 🏡'
+      }
+    ];
+
     const I18N = {
       ar: {
         dir: 'rtl',
@@ -257,9 +396,6 @@
         carAlertsSubtitle: 'اكتب تنبيه ليظهر للكل فوراً، ويختفي تلقائياً بعد تأكيد الاستلام.',
         carAlertPlaceholder: 'مثال: في قوارير مي بالسيارة خذوهم وإنتو مروحين',
         publishAlertBtn: 'نشر',
-        quickCar1: '💧 قوارير مي بالسيارة',
-        quickCar2: '📦 أغراض بالشنطة',
-        quickCar3: '📬 طرد بالسيارة',
         emptyCar: 'لا توجد تنبيهات نشطة حالياً 🚗',
         carFrom: (by, time, claimedBy) => `من ${by} • ${time}${claimedBy ? ` • <span class="text-emerald-700 font-bold">رح يجيبهم: ${claimedBy}</span>` : ''}`,
         claimBtn: 'رح أجيبهم أنا 🙋',
@@ -267,9 +403,6 @@
         chatHeading: '💬 شات العيلة',
         liveBadge: 'مباشر',
         localBadge: 'محلي',
-        quickChat1: 'أنا عند الدكان، بدكم إشي؟',
-        quickChat2: 'رح أجيبهم وأنا مروح',
-        quickChat3: 'تمام، وصلت البيت',
         chatPlaceholder: 'اكتب رسالة للعيلة...',
         sendChatBtn: 'إرسال',
         navShop: 'طلبات البيت',
@@ -295,7 +428,7 @@
         loginTitle: 'Sign in to Baytna',
         loginSubtitle: 'Enter your username and your family password',
         loginNameLabel: 'Username',
-        loginNamePlaceholder: 'Enter your name...',
+        loginNamePlaceholder: 'e.g. Amr, Siwar, Randa...',
         loginPassLabel: 'Family Password',
         loginPassPlaceholder: 'Enter family password...',
         loginSubmitBtn: 'Enter 🚀',
@@ -305,7 +438,7 @@
         errWrongName: 'Username is not in this family.',
         viewBtn: 'View',
         addItemHeading: '🛒 Add a Household Item',
-        itemPlaceholder: 'Item name (e.g. Bread, Milk...)',
+        itemPlaceholder: 'Item name (e.g. Hammam Bread, Milk...)',
         qtyPlaceholder: 'Qty',
         addItemBtn: 'Add',
         assignedToLabel: 'Assigned to:',
@@ -324,9 +457,6 @@
         carAlertsSubtitle: 'Post an alert for everyone immediately; clears once marked done.',
         carAlertPlaceholder: 'e.g. Water bottles in the car, bring them up',
         publishAlertBtn: 'Post',
-        quickCar1: '💧 Water in car',
-        quickCar2: '📦 Trunk items',
-        quickCar3: '📬 Parcel in car',
         emptyCar: 'No active alerts right now 🚗',
         carFrom: (by, time, claimedBy) => `From ${by} • ${time}${claimedBy ? ` • <span class="text-emerald-700 font-bold">Picked by: ${claimedBy}</span>` : ''}`,
         claimBtn: "I'll get it 🙋",
@@ -334,9 +464,6 @@
         chatHeading: '💬 Family Chat',
         liveBadge: 'Live',
         localBadge: 'Local',
-        quickChat1: 'At the store, need anything?',
-        quickChat2: 'Grabbing it on my way home',
-        quickChat3: 'Made it home 🏡',
         chatPlaceholder: 'Message the family...',
         sendChatBtn: 'Send',
         navShop: 'Shopping',
@@ -356,44 +483,6 @@
       }
     };
 
-    const FAMILIES = [
-      {
-        id: "RM_129",
-        label: "عيلة بيتنا",
-        password: "RM129",
-        members: [
-          { name: 'عمرو', emoji: '👦' },
-          { name: 'سوار', emoji: '👧' },
-          { name: 'لمار', emoji: '👧' },
-          { name: 'ماما', emoji: '👩' },
-          { name: 'بابا', emoji: '👨' }
-        ]
-      },
-      {
-        id: "Yaseen11",
-        label: "العيلة الثانية",
-        password: "Yaseen11",
-        members: [
-          { name: 'رندة', emoji: '👩' },
-          { name: 'ريتال', emoji: '👧' },
-          { name: 'عمرو', emoji: '👦' },
-          { name: 'آدم', emoji: '👦' },
-          { name: 'محمد', emoji: '👨' }
-        ]
-      }
-    ];
-
-    const CATALOG = {
-      'خبز ومخبوزات': ['خبز عربي', 'خبز حمام', 'خبز توست', 'كعك', 'صمون'],
-      'خضار وفواكه': ['بندورة', 'خيار', 'بطاطا', 'بصل', 'ثوم', 'ليمون', 'تفاح', 'موز', 'برتقال', 'خس', 'بقدونس', 'نعناع'],
-      'ألبان وأجبان': ['لبن', 'حليب', 'جبنة بيضاء', 'جبنة شيدر', 'لبنة', 'زبدة', 'قشطة', 'بيض'],
-      'بقالة ومعلبات': ['رز', 'سكر', 'طحين', 'زيت قلي', 'زيت زيتون', 'معكرونة', 'صلصة بندورة', 'تونة', 'حمص معلب', 'فول', 'شاي', 'قهوة', 'ملح'],
-      'لحوم ودواجن': ['دجاج', 'لحمة مفرومة', 'لحمة شقف', 'نقانق', 'مرتديلا'],
-      'مشروبات': ['مياه شرب', 'عصير', 'بيبسي', 'شاي مثلج'],
-      'منظفات': ['سائل جلي', 'مسحوق غسيل', 'كلور', 'محارم', 'أكياس نفايات', 'صابون يدين', 'شامبو', 'معجون أسنان'],
-      'تسالي': ['شيبس', 'شوكولاتة', 'بسكوت', 'مكسرات', 'علكة']
-    };
-
     const firebaseConfig = {
       apiKey: "AIzaSyBUIfNLXCblOxyVfWHFK4eRmypwZ_gg3is",
       authDomain: "baytna-app-f7fd1.firebaseapp.com",
@@ -404,8 +493,85 @@
       measurementId: "G-7RBE9K1B17"
     };
 
+    function getMemberDisplayName(memberObj, lang = currentLang) {
+      if (!memberObj) return '';
+      return lang === 'en' ? (memberObj.enName || memberObj.name) : memberObj.name;
+    }
+
+    function findMemberInFamily(familyObj, rawInput) {
+      const clean = String(rawInput || '').trim().toLowerCase();
+      if (!clean || !familyObj) return null;
+      return familyObj.members.find(m => {
+        const candidates = [m.name, m.enName, ...(m.aliases || [])].filter(Boolean);
+        return candidates.some(c => String(c).trim().toLowerCase() === clean);
+      }) || null;
+    }
+
+    function resolveMemberDisplayName(familyObj, rawName, lang = currentLang) {
+      if (!rawName || rawName === 'الكل') {
+        return lang === 'en' ? 'Everyone' : 'الكل';
+      }
+      const found = findMemberInFamily(familyObj, rawName);
+      if (found) {
+        return getMemberDisplayName(found, lang);
+      }
+      return rawName;
+    }
+
+    function translateItemName(rawName, lang = currentLang) {
+      const clean = String(rawName || '').trim();
+      if (!clean) return clean;
+      const found = CATALOG_ITEMS.find(
+        it => it.arName.toLowerCase() === clean.toLowerCase() || it.enName.toLowerCase() === clean.toLowerCase()
+      );
+      if (!found) return clean;
+      return lang === 'en' ? found.enName : found.arName;
+    }
+
+    function translateCategoryName(rawCat, lang = currentLang) {
+      const found = CATALOG_ITEMS.find(
+        it => it.arCat === rawCat || it.enCat === rawCat
+      );
+      if (!found) return rawCat;
+      return lang === 'en' ? found.enCat : found.arCat;
+    }
+
+    function translateChatText(rawText, lang = currentLang) {
+      if (lang === 'en') {
+        if (rawText.includes('أهلاً بالجميع في تطبيق بيتنا')) {
+          return 'Welcome everyone to Baytna 🏡';
+        }
+        const preset = QUICK_CHAT_PRESETS.find(p => p.arText === rawText);
+        if (preset) return preset.enText;
+      } else {
+        if (rawText === 'Welcome everyone to Baytna 🏡') {
+          return 'أهلاً بالجميع في تطبيق بيتنا 🏡';
+        }
+        const preset = QUICK_CHAT_PRESETS.find(p => p.enText === rawText);
+        if (preset) return preset.arText;
+      }
+      return rawText;
+    }
+
+    function translateCarText(rawText, lang = currentLang) {
+      const preset = QUICK_CAR_PRESETS.find(p => p.arText === rawText || p.enText === rawText);
+      if (!preset) return rawText;
+      return lang === 'en' ? preset.enText : preset.arText;
+    }
+
+    function formatTimeDisplay(rawTime, lang = currentLang) {
+      if (!rawTime) return '';
+      if (lang === 'en') {
+        return String(rawTime).replace(/ص/g, 'AM').replace(/م/g, 'PM');
+      }
+      return String(rawTime).replace(/AM/gi, 'ص').replace(/PM/gi, 'م');
+    }
+
     function buildMemberKey(familyId, memberName) {
-      return `${familyId}::${String(memberName || '').trim()}`;
+      const fam = getFamilyById(familyId);
+      const found = findMemberInFamily(fam, memberName);
+      const canonical = found ? found.name : String(memberName || '').trim();
+      return `${familyId}::${canonical}`;
     }
 
     function buildTokenDocId(familyId, token) {
@@ -418,7 +584,14 @@
         items: [],
         carAlerts: [],
         chats: [
-          { id: 1, by: firstMember.name, byKey: buildMemberKey(familyObj.id, firstMember.name), emoji: firstMember.emoji, text: 'أهلاً بالجميع في تطبيق بيتنا 🏡', time: 'اليوم' }
+          {
+            id: 1,
+            by: firstMember.name,
+            byKey: buildMemberKey(familyObj.id, firstMember.name),
+            emoji: firstMember.emoji,
+            text: 'أهلاً بالجميع في تطبيق بيتنا 🏡',
+            time: 'Today'
+          }
         ]
       };
     }
@@ -430,7 +603,7 @@
     let currentLang = localStorage.getItem('baytna_lang') === 'en' ? 'en' : 'ar';
     let currentFamilyId = localStorage.getItem('baytna_family_id') || FAMILIES[0].id;
     let currentFamily = getFamilyById(currentFamilyId);
-    let currentMember = JSON.parse(localStorage.getItem('baytna_member')) || currentFamily.members[0];
+    let currentMember = findMemberInFamily(currentFamily, JSON.parse(localStorage.getItem('baytna_member'))?.name) || currentFamily.members[0];
     let isLoggedIn = localStorage.getItem('baytna_logged_in') === '1';
 
     function t() {
@@ -442,7 +615,7 @@
     }
 
     let sharedData = JSON.parse(localStorage.getItem(getCacheKey(currentFamily.id))) || getDefaultDataForFamily(currentFamily);
-    let activeCategory = Object.keys(CATALOG)[0];
+    let activeCategory = currentLang === 'en' ? CATALOG_ITEMS[0].enCat : CATALOG_ITEMS[0].arCat;
     let activeTab = 'shop';
     let lastSeenChatId = Number(localStorage.getItem(`baytna_last_seen_chat_${currentFamily.id}`)) || 0;
     let messagingInstance = null;
@@ -456,6 +629,26 @@
 
     function getRoomDocRef() {
       return doc(db, "baytna_hub", currentFamily.id);
+    }
+
+    function renderQuickPresets() {
+      const car1 = document.getElementById('quickCar1');
+      const car2 = document.getElementById('quickCar2');
+      const car3 = document.getElementById('quickCar3');
+      [car1, car2, car3].forEach((btn, idx) => {
+        const p = QUICK_CAR_PRESETS[idx];
+        btn.textContent = currentLang === 'en' ? p.enBtn : p.arBtn;
+        btn.onclick = () => quickCarAlert(currentLang === 'en' ? p.enText : p.arText);
+      });
+
+      const chat1 = document.getElementById('quickChat1');
+      const chat2 = document.getElementById('quickChat2');
+      const chat3 = document.getElementById('quickChat3');
+      [chat1, chat2, chat3].forEach((btn, idx) => {
+        const p = QUICK_CHAT_PRESETS[idx];
+        btn.textContent = currentLang === 'en' ? p.enBtn : p.arBtn;
+        btn.onclick = () => sendQuickChat(currentLang === 'en' ? p.enText : p.arText);
+      });
     }
 
     function applyLanguageTexts() {
@@ -489,15 +682,9 @@
       document.getElementById('carAlertsSubtitle').textContent = strings.carAlertsSubtitle;
       document.getElementById('carAlertInput').placeholder = strings.carAlertPlaceholder;
       document.getElementById('publishAlertBtn').textContent = strings.publishAlertBtn;
-      document.getElementById('quickCar1').textContent = strings.quickCar1;
-      document.getElementById('quickCar2').textContent = strings.quickCar2;
-      document.getElementById('quickCar3').textContent = strings.quickCar3;
 
       document.getElementById('chatHeading').textContent = strings.chatHeading;
       document.getElementById('chatModeBadge').textContent = isOnlineSync ? strings.liveBadge : strings.localBadge;
-      document.getElementById('quickChat1').textContent = strings.quickChat1;
-      document.getElementById('quickChat2').textContent = strings.quickChat2;
-      document.getElementById('quickChat3').textContent = strings.quickChat3;
       document.getElementById('chatInput').placeholder = strings.chatPlaceholder;
       document.getElementById('sendChatBtn').textContent = strings.sendChatBtn;
 
@@ -508,6 +695,9 @@
       document.getElementById('memberModalTitle').textContent = strings.memberModalTitle;
       document.getElementById('memberModalSubtitle').textContent = strings.memberModalSubtitle;
       document.getElementById('closeMemberModalBtn').textContent = strings.closeMemberModalBtn;
+
+      activeCategory = translateCategoryName(activeCategory, currentLang);
+      renderQuickPresets();
     }
 
     window.toggleLanguage = function () {
@@ -523,15 +713,17 @@
       if (!selectEl) return;
       const prev = selectEl.value;
       selectEl.innerHTML = `<option value="الكل">${t().allFamily}</option>` +
-        currentFamily.members.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+        currentFamily.members.map(m => `<option value="${m.name}">${getMemberDisplayName(m, currentLang)}</option>`).join('');
       if ([...selectEl.options].some(o => o.value === prev)) {
         selectEl.value = prev;
+      } else {
+        selectEl.value = 'الكل';
       }
     }
 
     window.openLoginModal = function () {
       document.getElementById('loginErrorMsg').classList.add('hidden');
-      document.getElementById('loginNameInput').value = isLoggedIn ? currentMember.name : '';
+      document.getElementById('loginNameInput').value = isLoggedIn ? getMemberDisplayName(currentMember, currentLang) : '';
       document.getElementById('loginPasswordInput').value = '';
       document.getElementById('cancelLoginBtn').classList.toggle('hidden', !isLoggedIn);
       document.getElementById('loginScreen').classList.remove('hidden');
@@ -565,9 +757,7 @@
         return;
       }
 
-      const matchedMember = matchedFamily.members.find(
-        m => m.name.trim() === nameInput
-      );
+      const matchedMember = findMemberInFamily(matchedFamily, nameInput);
 
       if (!matchedMember) {
         errEl.textContent = t().errWrongName;
@@ -648,7 +838,8 @@
         ? 0
         : chats.filter(c => {
             if ((Number(c.id) || 0) <= lastSeenChatId) return false;
-            return c.byKey ? c.byKey !== myKey : c.by !== currentMember.name;
+            const cKey = c.byKey || buildMemberKey(currentFamily.id, c.by);
+            return cKey !== myKey;
           }).length;
       const badge = document.getElementById('chatBadge');
       if (unreadCount > 0) {
@@ -735,6 +926,7 @@
         await setDoc(doc(db, "fcm_tokens", tokenDocId), {
           token,
           member: currentMember.name,
+          enMember: currentMember.enName,
           memberKey: buildMemberKey(currentFamily.id, currentMember.name),
           familyId: currentFamily.id,
           updatedAt: Date.now()
@@ -813,7 +1005,7 @@
       if (perm === "granted") {
         const res = await registerFcmTokenIfPermitted();
         if (res.ok) {
-          alert(t().notifSavedOk(currentMember.name));
+          alert(t().notifSavedOk(getMemberDisplayName(currentMember, currentLang)));
         } else {
           alert(res.reason);
         }
@@ -848,7 +1040,7 @@
       box.innerHTML = currentFamily.members.map((m, idx) => `
         <button onclick="selectMemberByIndex(${idx})" class="p-3 rounded-2xl border-2 font-bold flex items-center justify-center gap-2 transition ${currentMember.name === m.name ? 'border-emerald-600 bg-emerald-50 text-emerald-900' : 'border-slate-200 hover:bg-slate-50'}">
           <span class="text-xl">${m.emoji}</span>
-          <span>${m.name}</span>
+          <span>${getMemberDisplayName(m, currentLang)}</span>
         </button>
       `).join('');
       document.getElementById('memberModal').classList.remove('hidden');
@@ -889,6 +1081,10 @@
       const cleanQty = String(qty || '1').trim() || '1';
       const cleanAssigned = String(assignedTo || 'الكل').trim() || 'الكل';
 
+      const displaySender = getMemberDisplayName(currentMember, currentLang);
+      const displayAssigned = resolveMemberDisplayName(currentFamily, cleanAssigned, currentLang);
+      const displayItem = translateItemName(clean, currentLang);
+
       const next = {
         ...sharedData,
         items: [
@@ -907,8 +1103,8 @@
         ]
       };
 
-      const pushTitle = urgent ? t().pushUrgentTitle(currentMember.name) : t().pushItemTitle(currentMember.name);
-      const pushBody = t().pushItemBody(clean, cleanQty, cleanAssigned);
+      const pushTitle = urgent ? t().pushUrgentTitle(displaySender) : t().pushItemTitle(displaySender);
+      const pushBody = t().pushItemBody(displayItem, cleanQty, displayAssigned);
 
       persistSharedData(next, {
         title: pushTitle,
@@ -957,6 +1153,9 @@
     function publishCarAlert(text) {
       const clean = text.trim();
       if (!clean) return;
+      const displaySender = getMemberDisplayName(currentMember, currentLang);
+      const displayCarBody = translateCarText(clean, currentLang);
+
       const next = {
         ...sharedData,
         carAlerts: [
@@ -972,8 +1171,8 @@
         ]
       };
       persistSharedData(next, {
-        title: t().pushCarTitle(currentMember.name),
-        body: clean,
+        title: t().pushCarTitle(displaySender),
+        body: displayCarBody,
         senderName: currentMember.name
       });
     }
@@ -1048,7 +1247,7 @@
     };
 
     window.selectCategory = function (cat) {
-      activeCategory = cat;
+      activeCategory = translateCategoryName(cat, currentLang);
       renderCatalog();
     };
 
@@ -1059,23 +1258,47 @@
       addItem(item, urgent, qty, assignedTo);
     };
 
+    function getCategoriesList() {
+      const seen = new Set();
+      const list = [];
+      for (const it of CATALOG_ITEMS) {
+        const catLabel = currentLang === 'en' ? it.enCat : it.arCat;
+        if (!seen.has(catLabel)) {
+          seen.add(catLabel);
+          list.push(catLabel);
+        }
+      }
+      return list;
+    }
+
     function renderCatalog() {
-      const cats = Object.keys(CATALOG);
+      const cats = getCategoriesList();
+      if (!cats.includes(activeCategory)) {
+        activeCategory = cats[0];
+      }
+
       const tabs = document.getElementById('categoryTabs');
       tabs.innerHTML = cats.map(cat => `
         <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${activeCategory === cat ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${cat}</button>
       `).join('');
 
+      const itemsInCat = CATALOG_ITEMS.filter(
+        it => (currentLang === 'en' ? it.enCat : it.arCat) === activeCategory
+      );
+
       const grid = document.getElementById('catalogGrid');
-      grid.innerHTML = CATALOG[activeCategory].map(item => `
-        <button onclick="quickAddCatalogItem('${item.replace(/'/g, "\\'")}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ ${item}</button>
-      `).join('');
+      grid.innerHTML = itemsInCat.map(it => {
+        const itemLabel = currentLang === 'en' ? it.enName : it.arName;
+        return `
+          <button onclick="quickAddCatalogItem('${itemLabel.replace(/'/g, "\\'")}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ ${itemLabel}</button>
+        `;
+      }).join('');
     }
 
     function renderAll() {
       const strings = t();
       document.getElementById('currentMemberEmoji').textContent = currentMember.emoji;
-      document.getElementById('currentMemberName').textContent = currentMember.name;
+      document.getElementById('currentMemberName').textContent = getMemberDisplayName(currentMember, currentLang);
 
       const sorted = [...sharedData.items].sort((a, b) => (a.done - b.done) || (b.urgent - a.urgent));
       document.getElementById('shopCount').textContent = sharedData.items.filter(i => !i.done).length;
@@ -1083,21 +1306,26 @@
         ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">${strings.emptyShop}</div>`
         : sorted.map(item => {
           const qtyText = item.qty || '1';
+          const displayItemName = translateItemName(item.name, currentLang);
+          const displayAssigned = resolveMemberDisplayName(currentFamily, item.assignedTo, currentLang);
           const assignedText = item.assignedTo && item.assignedTo !== 'الكل'
-            ? strings.forPersonBadge(item.assignedTo)
+            ? strings.forPersonBadge(displayAssigned)
             : strings.forAllBadge;
+          const displayBy = resolveMemberDisplayName(currentFamily, item.by, currentLang);
+          const displayTime = formatTimeDisplay(item.time, currentLang);
+
           return `
           <div class="bg-white rounded-2xl p-3 shadow-sm border flex items-center justify-between gap-2 ${item.urgent && !item.done ? 'border-rose-300 bg-rose-50/40' : 'border-slate-100'} ${item.done ? 'opacity-55' : ''}">
             <div onclick="toggleItem(${item.id})" class="flex items-center gap-3 cursor-pointer flex-1">
               <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${item.done ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-slate-300'}">${item.done ? '✓' : ''}</div>
               <div>
                 <p class="font-bold text-sm flex flex-wrap items-center gap-1.5 ${item.done ? 'line-through text-slate-500' : 'text-slate-800'}">
-                  <span>${item.name}</span>
+                  <span>${displayItemName}</span>
                   <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full font-extrabold">${strings.qtyBadge(qtyText)}</span>
                   <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold">${assignedText}</span>
                   ${item.urgent && !item.done ? `<span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full">${strings.urgentBadge}</span>` : ''}
                 </p>
-                <p class="text-[11px] text-slate-400 mt-0.5">${strings.addedBy(item.by, item.time)}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${strings.addedBy(displayBy, displayTime)}</p>
               </div>
             </div>
             <button onclick="deleteItem(${item.id})" class="text-slate-300 hover:text-rose-500 text-lg px-2">×</button>
@@ -1110,7 +1338,7 @@
       const badge = document.getElementById('carBadge');
       if (activeAlerts.length > 0) {
         banner.classList.remove('hidden');
-        document.getElementById('activeCarBannerText').textContent = '🚗 ' + activeAlerts[0].text;
+        document.getElementById('activeCarBannerText').textContent = '🚗 ' + translateCarText(activeAlerts[0].text, currentLang);
         badge.classList.remove('hidden');
         badge.textContent = activeAlerts.length;
       } else {
@@ -1120,28 +1348,40 @@
 
       document.getElementById('carAlertsList').innerHTML = activeAlerts.length === 0
         ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">${strings.emptyCar}</div>`
-        : activeAlerts.map(a => `
+        : activeAlerts.map(a => {
+          const displayBy = resolveMemberDisplayName(currentFamily, a.by, currentLang);
+          const displayClaimed = a.claimedBy ? resolveMemberDisplayName(currentFamily, a.claimedBy, currentLang) : null;
+          const displayTime = formatTimeDisplay(a.time, currentLang);
+          const displayText = translateCarText(a.text, currentLang);
+
+          return `
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-300">
             <div class="flex items-start justify-between gap-2 mb-1">
-              <p class="font-bold text-slate-800">${a.text}</p>
+              <p class="font-bold text-slate-800">${displayText}</p>
               <button onclick="deleteCarAlert(${a.id})" class="text-slate-300 hover:text-rose-500 text-lg leading-none px-1 shrink-0">×</button>
             </div>
-            <p class="text-xs text-slate-400 mb-3">${strings.carFrom(a.by, a.time, a.claimedBy)}</p>
+            <p class="text-xs text-slate-400 mb-3">${strings.carFrom(displayBy, displayTime, displayClaimed)}</p>
             <div class="flex gap-2">
               <button onclick="claimCarAlert(${a.id})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 py-1.5 rounded-xl text-xs font-bold">${strings.claimBtn}</button>
               <button onclick="doneCarAlert(${a.id})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-bold">${strings.doneAlertBtn}</button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
       const myKey = buildMemberKey(currentFamily.id, currentMember.name);
       document.getElementById('chatMessages').innerHTML = sharedData.chats.map(c => {
-        const isMe = c.byKey ? c.byKey === myKey : c.by === currentMember.name;
+        const cKey = c.byKey || buildMemberKey(currentFamily.id, c.by);
+        const isMe = cKey === myKey;
+        const displayBy = resolveMemberDisplayName(currentFamily, c.by, currentLang);
+        const displayTime = formatTimeDisplay(c.time, currentLang);
+        const displayMsg = translateChatText(c.text, currentLang);
+
         return `
           <div class="flex flex-col ${isMe ? 'items-start' : 'items-end'}">
-            <span class="text-[10px] text-slate-400 mb-0.5 px-1">${c.emoji} ${c.by} • ${c.time}</span>
+            <span class="text-[10px] text-slate-400 mb-0.5 px-1">${c.emoji} ${displayBy} • ${displayTime}</span>
             <div class="max-w-[80%] px-3.5 py-2 rounded-2xl text-sm font-semibold ${isMe ? 'bg-emerald-600 text-white rounded-tr-sm' : 'bg-slate-100 text-slate-800 rounded-tl-sm'}">
-              ${c.text}
+              ${displayMsg}
             </div>
           </div>
         `;
