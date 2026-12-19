@@ -25,24 +25,24 @@
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-emerald-100 my-auto">
       <div class="text-center mb-5">
         <div class="w-14 h-14 rounded-2xl bg-emerald-700 text-white text-3xl flex items-center justify-center mx-auto mb-2 shadow">🏡</div>
-        <h2 class="text-xl font-extrabold text-slate-900">تسجيل الدخول إلى بيتنا</h2>
-        <p class="text-xs text-slate-500 mt-1">أدخل اسمك (اليوزر نيم) والباسورد الخاص بعيلتك</p>
+        <h2 id="loginTitleText" class="text-xl font-extrabold text-slate-900">تسجيل الدخول إلى بيتنا</h2>
+        <p id="loginSubtitleText" class="text-xs text-slate-500 mt-1">أدخل اسمك (اليوزر نيم) والباسورد الخاص بعيلتك</p>
       </div>
 
       <div class="space-y-4">
         <div>
-          <label for="loginNameInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">الاسم (اليوزر نيم)</label>
+          <label id="loginNameLabel" for="loginNameInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">الاسم (اليوزر نيم)</label>
           <input id="loginNameInput" type="text" placeholder="اكتب اسمك هنا..." onkeydown="if(event.key==='Enter') submitLogin()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
         <div>
-          <label for="loginPasswordInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">الباسورد (كلمة سر العيلة)</label>
+          <label id="loginPassLabel" for="loginPasswordInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">الباسورد (كلمة سر العيلة)</label>
           <input id="loginPasswordInput" type="password" placeholder="أدخل باسورد العيلة..." onkeydown="if(event.key==='Enter') submitLogin()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
         <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 text-center"></p>
 
-        <button onclick="submitLogin()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl font-extrabold text-sm shadow transition">
+        <button id="loginSubmitBtn" onclick="submitLogin()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white py-2.5 rounded-xl font-extrabold text-sm shadow transition">
           دخول 🚀
         </button>
 
@@ -64,7 +64,10 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button onclick="openLoginModal()" title="تبديل العيلة أو تسجيل الخروج" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
+        <button onclick="toggleLanguage()" id="langBtn" title="تغيير اللغة" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-extrabold transition">
+          EN
+        </button>
+        <button onclick="openLoginModal()" id="switchFamilyBtn" title="تبديل العيلة" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
           🔁
         </button>
         <button onclick="requestNotifPermission()" id="notifBtn" title="تفعيل الإشعارات" class="bg-emerald-800 hover:bg-emerald-900 px-2.5 py-1.5 rounded-full text-xs font-bold transition">
@@ -82,7 +85,7 @@
     <div id="activeCarBanner" class="hidden bg-amber-400 text-slate-900 px-4 py-2 text-sm font-bold shadow-inner">
       <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
         <span id="activeCarBannerText" class="truncate">🚗 تنبيه نشط بالسيارة...</span>
-        <button onclick="switchTab('car')" class="bg-slate-900 text-white text-xs px-2.5 py-1 rounded-full shrink-0">عرض</button>
+        <button onclick="switchTab('car')" id="carBannerViewBtn" class="bg-slate-900 text-white text-xs px-2.5 py-1 rounded-full shrink-0">عرض</button>
       </div>
     </div>
   </header>
@@ -93,31 +96,29 @@
     <!-- TAB 1: SHOPPING -->
     <section id="tab-shop" class="space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-emerald-100">
-        <h2 class="font-bold text-emerald-900 mb-3 flex items-center gap-2">🛒 أضف غرض للبيت أو الدكان</h2>
+        <h2 id="addItemHeading" class="font-bold text-emerald-900 mb-3 flex items-center gap-2">🛒 أضف غرض للبيت أو الدكان</h2>
         <div class="flex flex-col sm:flex-row gap-2 mb-2.5">
           <input id="customItemInput" type="text" placeholder="اسم الغرض (مثلاً: خبز حمام، لبن...)" onkeydown="if(event.key==='Enter') addCustomItem()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <input id="customQtyInput" type="text" value="1" placeholder="الكمية" onkeydown="if(event.key==='Enter') addCustomItem()" class="w-full sm:w-24 border border-slate-200 rounded-xl px-3 py-2 text-sm text-center font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <button onclick="addCustomItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">إضافة</button>
+          <button onclick="addCustomItem()" id="addItemBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">إضافة</button>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
           <div class="flex items-center gap-2">
-            <label for="targetMemberSelect" class="text-xs font-bold text-slate-600">لمين يجيبه؟</label>
-            <select id="targetMemberSelect" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option value="الكل">الكل (العيلة)</option>
-            </select>
+            <label id="assignedToLabel" for="targetMemberSelect" class="text-xs font-bold text-slate-600">لمين يجيبه؟</label>
+            <select id="targetMemberSelect" class="border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-800 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
           </div>
 
           <label class="inline-flex items-center gap-2 text-sm font-semibold text-rose-600 cursor-pointer select-none">
             <input id="urgentCheckbox" type="checkbox" class="w-4 h-4 accent-rose-600 rounded">
-            مطلوب اليوم ضروري! 🔥
+            <span id="urgentLabelText">مطلوب اليوم ضروري! 🔥</span>
           </label>
         </div>
       </div>
 
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="font-bold text-slate-800 text-sm">⚡ الأغراض الجاهزة (تأخذ الكمية والشخص المحددين)</h3>
+          <h3 id="quickCatalogHeading" class="font-bold text-slate-800 text-sm">⚡ الأغراض الجاهزة (تأخذ الكمية والشخص المحددين)</h3>
         </div>
         <div id="categoryTabs" class="flex gap-2 overflow-x-auto hide-scrollbar pb-2 mb-2"></div>
         <div id="catalogGrid" class="flex flex-wrap gap-2"></div>
@@ -125,8 +126,8 @@
 
       <div class="space-y-2">
         <div class="flex items-center justify-between px-1">
-          <h3 class="font-bold text-slate-800">📋 القائمة الحالية (<span id="shopCount">0</span>)</h3>
-          <button onclick="clearDoneItems()" class="text-xs text-slate-500 hover:text-rose-600 font-semibold">مسح المنجز</button>
+          <h3 class="font-bold text-slate-800"><span id="currentListTitle">📋 القائمة الحالية</span> (<span id="shopCount">0</span>)</h3>
+          <button onclick="clearDoneItems()" id="clearDoneBtn" class="text-xs text-slate-500 hover:text-rose-600 font-semibold">مسح المنجز</button>
         </div>
         <div id="shoppingList" class="space-y-2"></div>
       </div>
@@ -135,16 +136,16 @@
     <!-- TAB 2: CAR & HOUSE ALERTS -->
     <section id="tab-car" class="hidden space-y-4">
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-200">
-        <h2 class="font-bold text-amber-900 mb-2">🚗 تنبيهات السيارة والبيت السريعة</h2>
-        <p class="text-xs text-slate-500 mb-3">اكتب تنبيه ليظهر للكل فوراً، ويختفي تلقائياً بعد تأكيد الاستلام.</p>
+        <h2 id="carAlertsHeading" class="font-bold text-amber-900 mb-2">🚗 تنبيهات السيارة والبيت السريعة</h2>
+        <p id="carAlertsSubtitle" class="text-xs text-slate-500 mb-3">اكتب تنبيه ليظهر للكل فوراً، ويختفي تلقائياً بعد تأكيد الاستلام.</p>
         <div class="flex gap-2 mb-3">
           <input id="carAlertInput" type="text" placeholder="مثال: في قوارير مي بالسيارة خذوهم وإنتو مروحين" onkeydown="if(event.key==='Enter') addCarAlert()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-          <button onclick="addCarAlert()" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">نشر</button>
+          <button onclick="addCarAlert()" id="publishAlertBtn" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-xl font-bold text-sm transition shrink-0">نشر</button>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button onclick="quickCarAlert('في قوارير مي بالسيارة، خذوهم وإنتو مروحين 💧')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-full font-semibold">💧 قوارير مي بالسيارة</button>
-          <button onclick="quickCarAlert('في أغراض بالشنطة الخلفية للسيارة 📦')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-full font-semibold">📦 أغراض بالشنطة</button>
-          <button onclick="quickCarAlert('في طرد وصلني، حدا يطلع فيه معاه 📬')" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-full font-semibold">📬 طرد بالسيارة</button>
+          <button onclick="quickCarAlert('في قوارير مي بالسيارة، خذوهم وإنتو مروحين 💧')" id="quickCar1" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-full font-semibold">💧 قوارير مي بالسيارة</button>
+          <button onclick="quickCarAlert('في أغراض بالشنطة الخلفية للسيارة 📦')" id="quickCar2" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-full font-semibold">📦 أغراض بالشنطة</button>
+          <button onclick="quickCarAlert('في طرد وصلني، حدا يطلع فيه معاه 📬')" id="quickCar3" class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-3 py-1.5 rounded-full font-semibold">📬 طرد بالسيارة</button>
         </div>
       </div>
 
@@ -155,21 +156,21 @@
     <section id="tab-chat" class="hidden flex flex-col h-[calc(100vh-190px)]">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-100 flex-1 flex flex-col overflow-hidden">
         <div class="bg-emerald-50 px-4 py-2.5 border-b border-emerald-100 flex items-center justify-between">
-          <h2 class="font-bold text-emerald-900 text-sm">💬 شات العيلة</h2>
+          <h2 id="chatHeading" class="font-bold text-emerald-900 text-sm">💬 شات العيلة</h2>
           <span id="chatModeBadge" class="text-xs text-emerald-700 font-semibold">مباشر</span>
         </div>
 
         <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
 
         <div class="px-3 py-2 border-t border-slate-100 flex gap-2 overflow-x-auto hide-scrollbar bg-slate-50">
-          <button onclick="sendQuickChat('أنا عند الدكان، بدكم إشي؟ 🛒')" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">أنا عند الدكان، بدكم إشي؟</button>
-          <button onclick="sendQuickChat('رح أجيبهم وأنا مروح 👍')" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">رح أجيبهم وأنا مروح</button>
-          <button onclick="sendQuickChat('تمام، وصلت البيت 🏡')" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">تمام، وصلت البيت</button>
+          <button onclick="sendQuickChat('أنا عند الدكان، بدكم إشي؟ 🛒')" id="quickChat1" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">أنا عند الدكان، بدكم إشي؟</button>
+          <button onclick="sendQuickChat('رح أجيبهم وأنا مروح 👍')" id="quickChat2" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">رح أجيبهم وأنا مروح</button>
+          <button onclick="sendQuickChat('تمام، وصلت البيت 🏡')" id="quickChat3" class="text-xs bg-white border border-slate-200 px-3 py-1 rounded-full shrink-0 font-semibold hover:bg-emerald-50">تمام، وصلت البيت</button>
         </div>
 
         <div class="p-3 border-t border-slate-200 flex gap-2 bg-white">
           <input id="chatInput" type="text" placeholder="اكتب رسالة للعيلة..." onkeydown="if(event.key==='Enter') sendChat()" class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-          <button onclick="sendChat()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm transition">إرسال</button>
+          <button onclick="sendChat()" id="sendChatBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-bold text-sm transition">إرسال</button>
         </div>
       </div>
     </section>
@@ -181,16 +182,16 @@
     <div class="max-w-2xl mx-auto grid grid-cols-3 text-center">
       <button onclick="switchTab('shop')" id="nav-shop" class="py-2.5 flex flex-col items-center gap-0.5 text-emerald-700 font-bold text-xs">
         <span class="text-xl">🛒</span>
-        <span>طلبات البيت</span>
+        <span id="navShopLabel">طلبات البيت</span>
       </button>
       <button onclick="switchTab('car')" id="nav-car" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold text-xs relative">
         <span class="text-xl">🚗</span>
-        <span>السيارة</span>
+        <span id="navCarLabel">السيارة</span>
         <span id="carBadge" class="hidden absolute top-1.5 right-1/3 bg-amber-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
       </button>
       <button onclick="switchTab('chat')" id="nav-chat" class="py-2.5 flex flex-col items-center gap-0.5 text-slate-500 font-semibold text-xs relative">
         <span class="text-xl">💬</span>
-        <span>شات العيلة</span>
+        <span id="navChatLabel">شات العيلة</span>
         <span id="chatBadge" class="hidden absolute top-1.5 right-1/3 bg-rose-600 text-white text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center font-bold">0</span>
       </button>
     </div>
@@ -199,10 +200,10 @@
   <!-- Member Selector Modal -->
   <div id="memberModal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-xl">
-      <h3 class="text-lg font-extrabold text-slate-900 mb-1 text-center">مين اللي بيستخدم التطبيق؟</h3>
-      <p class="text-xs text-slate-500 mb-4 text-center">اختر اسمك من أفراد العيلة الحالية</p>
+      <h3 id="memberModalTitle" class="text-lg font-extrabold text-slate-900 mb-1 text-center">مين اللي بيستخدم التطبيق؟</h3>
+      <p id="memberModalSubtitle" class="text-xs text-slate-500 mb-4 text-center">اختر اسمك من أفراد العيلة الحالية</p>
       <div id="memberButtons" class="grid grid-cols-2 gap-2.5"></div>
-      <button onclick="closeMemberModal()" class="mt-4 w-full py-2 text-sm font-bold text-slate-500 hover:text-slate-800">إغلاق</button>
+      <button onclick="closeMemberModal()" id="closeMemberModalBtn" class="mt-4 w-full py-2 text-sm font-bold text-slate-500 hover:text-slate-800">إغلاق</button>
     </div>
   </div>
 
@@ -217,6 +218,143 @@
 
     const WORKER_NOTIFY_URL = "https://baytna-notifier.amr-msallam2006.workers.dev";
     const VAPID_KEY = "BF87TtS1SjAXc6Qr9mPZ3UJeGPdvROYmOd6V8M2JwRMgkimAmy3HDbijiPwmX1L9QwGfcHDg44dk98W6LOuxdx4";
+
+    const I18N = {
+      ar: {
+        dir: 'rtl',
+        lang: 'ar',
+        toggleBtn: 'EN',
+        appTitle: 'بيتنا',
+        loginTitle: 'تسجيل الدخول إلى بيتنا',
+        loginSubtitle: 'أدخل اسمك (اليوزر نيم) والباسورد الخاص بعيلتك',
+        loginNameLabel: 'الاسم (اليوزر نيم)',
+        loginNamePlaceholder: 'اكتب اسمك هنا...',
+        loginPassLabel: 'الباسورد (كلمة سر العيلة)',
+        loginPassPlaceholder: 'أدخل باسورد العيلة...',
+        loginSubmitBtn: 'دخول 🚀',
+        cancelLoginBtn: 'إلغاء والعودة',
+        errMissingFields: 'يرجى إدخال الاسم والباسورد.',
+        errWrongPass: 'الباسورد غير صحيح. تأكد من كلمة سر العيلة.',
+        errWrongName: 'الاسم غير موجود ضمن أفراد هذه العيلة.',
+        viewBtn: 'عرض',
+        addItemHeading: '🛒 أضف غرض للبيت أو الدكان',
+        itemPlaceholder: 'اسم الغرض (مثلاً: خبز حمام، لبن...)',
+        qtyPlaceholder: 'الكمية',
+        addItemBtn: 'إضافة',
+        assignedToLabel: 'لمين يجيبه؟',
+        allFamily: 'الكل (العيلة)',
+        urgentLabel: 'مطلوب اليوم ضروري! 🔥',
+        quickCatalogHeading: '⚡ الأغراض الجاهزة (تأخذ الكمية والشخص المحددين)',
+        currentListTitle: '📋 القائمة الحالية',
+        clearDoneBtn: 'مسح المنجز',
+        emptyShop: 'ما في أغراض حالياً 🎉',
+        qtyBadge: (q) => `الكمية: ${q}`,
+        forAllBadge: 'للجميع',
+        forPersonBadge: (p) => `لـ: ${p}`,
+        urgentBadge: 'ضروري 🔥',
+        addedBy: (by, time) => `بواسطة ${by} • ${time}`,
+        carAlertsHeading: '🚗 تنبيهات السيارة والبيت السريعة',
+        carAlertsSubtitle: 'اكتب تنبيه ليظهر للكل فوراً، ويختفي تلقائياً بعد تأكيد الاستلام.',
+        carAlertPlaceholder: 'مثال: في قوارير مي بالسيارة خذوهم وإنتو مروحين',
+        publishAlertBtn: 'نشر',
+        quickCar1: '💧 قوارير مي بالسيارة',
+        quickCar2: '📦 أغراض بالشنطة',
+        quickCar3: '📬 طرد بالسيارة',
+        emptyCar: 'لا توجد تنبيهات نشطة حالياً 🚗',
+        carFrom: (by, time, claimedBy) => `من ${by} • ${time}${claimedBy ? ` • <span class="text-emerald-700 font-bold">رح يجيبهم: ${claimedBy}</span>` : ''}`,
+        claimBtn: 'رح أجيبهم أنا 🙋',
+        doneAlertBtn: 'أخذتهم / تم ✅',
+        chatHeading: '💬 شات العيلة',
+        liveBadge: 'مباشر',
+        localBadge: 'محلي',
+        quickChat1: 'أنا عند الدكان، بدكم إشي؟',
+        quickChat2: 'رح أجيبهم وأنا مروح',
+        quickChat3: 'تمام، وصلت البيت',
+        chatPlaceholder: 'اكتب رسالة للعيلة...',
+        sendChatBtn: 'إرسال',
+        navShop: 'طلبات البيت',
+        navCar: 'السيارة',
+        navChat: 'شات العيلة',
+        memberModalTitle: 'مين اللي بيستخدم التطبيق؟',
+        memberModalSubtitle: 'اختر اسمك من أفراد العيلة الحالية',
+        closeMemberModalBtn: 'إغلاق',
+        pushUrgentTitle: (by) => `🔥 عاجل • ${by}`,
+        pushItemTitle: (by) => `🛒 غرض جديد • ${by}`,
+        pushItemBody: (name, qty, assignedTo) => {
+          const who = assignedTo && assignedTo !== 'الكل' ? assignedTo : 'للجميع';
+          return `${name} (${qty}) • ${who}`;
+        },
+        pushCarTitle: (by) => `🚗 سيارة • ${by}`,
+        notifSavedOk: (name) => `تم تفعيل الإشعارات وحفظ رمز الجهاز بنجاح باسم (${name})!`
+      },
+      en: {
+        dir: 'ltr',
+        lang: 'en',
+        toggleBtn: 'عربي',
+        appTitle: 'Baytna',
+        loginTitle: 'Sign in to Baytna',
+        loginSubtitle: 'Enter your username and your family password',
+        loginNameLabel: 'Username',
+        loginNamePlaceholder: 'Enter your name...',
+        loginPassLabel: 'Family Password',
+        loginPassPlaceholder: 'Enter family password...',
+        loginSubmitBtn: 'Enter 🚀',
+        cancelLoginBtn: 'Cancel',
+        errMissingFields: 'Please enter both username and password.',
+        errWrongPass: 'Incorrect family password.',
+        errWrongName: 'Username is not in this family.',
+        viewBtn: 'View',
+        addItemHeading: '🛒 Add a Household Item',
+        itemPlaceholder: 'Item name (e.g. Bread, Milk...)',
+        qtyPlaceholder: 'Qty',
+        addItemBtn: 'Add',
+        assignedToLabel: 'Assigned to:',
+        allFamily: 'Everyone (Family)',
+        urgentLabel: 'Urgent today! 🔥',
+        quickCatalogHeading: '⚡ Quick Items (uses selected Qty & person)',
+        currentListTitle: '📋 Current List',
+        clearDoneBtn: 'Clear Done',
+        emptyShop: 'No items right now 🎉',
+        qtyBadge: (q) => `Qty: ${q}`,
+        forAllBadge: 'For All',
+        forPersonBadge: (p) => `For: ${p}`,
+        urgentBadge: 'Urgent 🔥',
+        addedBy: (by, time) => `By ${by} • ${time}`,
+        carAlertsHeading: '🚗 Quick Car & Home Alerts',
+        carAlertsSubtitle: 'Post an alert for everyone immediately; clears once marked done.',
+        carAlertPlaceholder: 'e.g. Water bottles in the car, bring them up',
+        publishAlertBtn: 'Post',
+        quickCar1: '💧 Water in car',
+        quickCar2: '📦 Trunk items',
+        quickCar3: '📬 Parcel in car',
+        emptyCar: 'No active alerts right now 🚗',
+        carFrom: (by, time, claimedBy) => `From ${by} • ${time}${claimedBy ? ` • <span class="text-emerald-700 font-bold">Picked by: ${claimedBy}</span>` : ''}`,
+        claimBtn: "I'll get it 🙋",
+        doneAlertBtn: 'Got it / Done ✅',
+        chatHeading: '💬 Family Chat',
+        liveBadge: 'Live',
+        localBadge: 'Local',
+        quickChat1: 'At the store, need anything?',
+        quickChat2: 'Grabbing it on my way home',
+        quickChat3: 'Made it home 🏡',
+        chatPlaceholder: 'Message the family...',
+        sendChatBtn: 'Send',
+        navShop: 'Shopping',
+        navCar: 'Car Alerts',
+        navChat: 'Chat',
+        memberModalTitle: 'Who is using the app?',
+        memberModalSubtitle: 'Select your name in the current family',
+        closeMemberModalBtn: 'Close',
+        pushUrgentTitle: (by) => `🔥 Urgent • ${by}`,
+        pushItemTitle: (by) => `🛒 New Item • ${by}`,
+        pushItemBody: (name, qty, assignedTo) => {
+          const who = assignedTo && assignedTo !== 'الكل' ? assignedTo : 'Everyone';
+          return `${name} (${qty}) • ${who}`;
+        },
+        pushCarTitle: (by) => `🚗 Car Alert • ${by}`,
+        notifSavedOk: (name) => `Notifications enabled and device token saved for (${name})!`
+      }
+    };
 
     const FAMILIES = [
       {
@@ -289,10 +427,15 @@
       return FAMILIES.find(f => f.id === familyId) || FAMILIES[0];
     }
 
+    let currentLang = localStorage.getItem('baytna_lang') === 'en' ? 'en' : 'ar';
     let currentFamilyId = localStorage.getItem('baytna_family_id') || FAMILIES[0].id;
     let currentFamily = getFamilyById(currentFamilyId);
     let currentMember = JSON.parse(localStorage.getItem('baytna_member')) || currentFamily.members[0];
     let isLoggedIn = localStorage.getItem('baytna_logged_in') === '1';
+
+    function t() {
+      return I18N[currentLang] || I18N.ar;
+    }
 
     function getCacheKey(familyId) {
       return `baytna_shared_cache_${familyId}`;
@@ -306,6 +449,7 @@
     let lastShownPushKey = '';
     let lastShownPushAt = 0;
     let unsubscribeRoom = null;
+    let isOnlineSync = true;
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
@@ -314,11 +458,71 @@
       return doc(db, "baytna_hub", currentFamily.id);
     }
 
+    function applyLanguageTexts() {
+      const strings = t();
+      document.documentElement.lang = strings.lang;
+      document.documentElement.dir = strings.dir;
+      document.getElementById('langBtn').textContent = strings.toggleBtn;
+      document.getElementById('headerAppTitle').textContent = strings.appTitle;
+
+      document.getElementById('loginTitleText').textContent = strings.loginTitle;
+      document.getElementById('loginSubtitleText').textContent = strings.loginSubtitle;
+      document.getElementById('loginNameLabel').textContent = strings.loginNameLabel;
+      document.getElementById('loginNameInput').placeholder = strings.loginNamePlaceholder;
+      document.getElementById('loginPassLabel').textContent = strings.loginPassLabel;
+      document.getElementById('loginPasswordInput').placeholder = strings.loginPassPlaceholder;
+      document.getElementById('loginSubmitBtn').textContent = strings.loginSubmitBtn;
+      document.getElementById('cancelLoginBtn').textContent = strings.cancelLoginBtn;
+
+      document.getElementById('carBannerViewBtn').textContent = strings.viewBtn;
+      document.getElementById('addItemHeading').textContent = strings.addItemHeading;
+      document.getElementById('customItemInput').placeholder = strings.itemPlaceholder;
+      document.getElementById('customQtyInput').placeholder = strings.qtyPlaceholder;
+      document.getElementById('addItemBtn').textContent = strings.addItemBtn;
+      document.getElementById('assignedToLabel').textContent = strings.assignedToLabel;
+      document.getElementById('urgentLabelText').textContent = strings.urgentLabel;
+      document.getElementById('quickCatalogHeading').textContent = strings.quickCatalogHeading;
+      document.getElementById('currentListTitle').textContent = strings.currentListTitle;
+      document.getElementById('clearDoneBtn').textContent = strings.clearDoneBtn;
+
+      document.getElementById('carAlertsHeading').textContent = strings.carAlertsHeading;
+      document.getElementById('carAlertsSubtitle').textContent = strings.carAlertsSubtitle;
+      document.getElementById('carAlertInput').placeholder = strings.carAlertPlaceholder;
+      document.getElementById('publishAlertBtn').textContent = strings.publishAlertBtn;
+      document.getElementById('quickCar1').textContent = strings.quickCar1;
+      document.getElementById('quickCar2').textContent = strings.quickCar2;
+      document.getElementById('quickCar3').textContent = strings.quickCar3;
+
+      document.getElementById('chatHeading').textContent = strings.chatHeading;
+      document.getElementById('chatModeBadge').textContent = isOnlineSync ? strings.liveBadge : strings.localBadge;
+      document.getElementById('quickChat1').textContent = strings.quickChat1;
+      document.getElementById('quickChat2').textContent = strings.quickChat2;
+      document.getElementById('quickChat3').textContent = strings.quickChat3;
+      document.getElementById('chatInput').placeholder = strings.chatPlaceholder;
+      document.getElementById('sendChatBtn').textContent = strings.sendChatBtn;
+
+      document.getElementById('navShopLabel').textContent = strings.navShop;
+      document.getElementById('navCarLabel').textContent = strings.navCar;
+      document.getElementById('navChatLabel').textContent = strings.navChat;
+
+      document.getElementById('memberModalTitle').textContent = strings.memberModalTitle;
+      document.getElementById('memberModalSubtitle').textContent = strings.memberModalSubtitle;
+      document.getElementById('closeMemberModalBtn').textContent = strings.closeMemberModalBtn;
+    }
+
+    window.toggleLanguage = function () {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('baytna_lang', currentLang);
+      populateAssignedToSelect();
+      applyLanguageTexts();
+      renderAll();
+    };
+
     function populateAssignedToSelect() {
       const selectEl = document.getElementById('targetMemberSelect');
       if (!selectEl) return;
       const prev = selectEl.value;
-      selectEl.innerHTML = `<option value="الكل">الكل (العيلة)</option>` +
+      selectEl.innerHTML = `<option value="الكل">${t().allFamily}</option>` +
         currentFamily.members.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
       if ([...selectEl.options].some(o => o.value === prev)) {
         selectEl.value = prev;
@@ -346,7 +550,7 @@
       errEl.classList.add('hidden');
 
       if (!nameInput || !passInput) {
-        errEl.textContent = "يرجى إدخال الاسم والباسورد.";
+        errEl.textContent = t().errMissingFields;
         errEl.classList.remove('hidden');
         return;
       }
@@ -356,7 +560,7 @@
       );
 
       if (!matchedFamily) {
-        errEl.textContent = "الباسورد غير صحيح. تأكد من كلمة سر العيلة.";
+        errEl.textContent = t().errWrongPass;
         errEl.classList.remove('hidden');
         return;
       }
@@ -366,7 +570,7 @@
       );
 
       if (!matchedMember) {
-        errEl.textContent = "الاسم غير موجود ضمن أفراد هذه العيلة.";
+        errEl.textContent = t().errWrongName;
         errEl.classList.remove('hidden');
         return;
       }
@@ -396,7 +600,7 @@
       if (!supported) return null;
       messagingInstance = getMessaging(app);
       onMessage(messagingInstance, async (payload) => {
-        const title = payload?.notification?.title || payload?.data?.title || "بيتنا 🏡";
+        const title = payload?.notification?.title || payload?.data?.title || t().appTitle;
         const body = payload?.notification?.body || payload?.data?.body || "";
         if (!body) return;
 
@@ -424,8 +628,9 @@
 
     getMessagingSafely();
 
-    function setSyncStatus(text, isOnline) {
-      document.getElementById('chatModeBadge').textContent = isOnline ? 'مباشر' : 'محلي';
+    function setSyncStatus(isOnline) {
+      isOnlineSync = Boolean(isOnline);
+      document.getElementById('chatModeBadge').textContent = isOnlineSync ? t().liveBadge : t().localBadge;
     }
 
     function markChatsAsRead() {
@@ -502,16 +707,16 @@
 
     async function registerFcmTokenIfPermitted() {
       if (!("serviceWorker" in navigator)) {
-        return { ok: false, reason: "Service Worker غير مدعوم في هذا المتصفح." };
+        return { ok: false, reason: "Service Worker not supported." };
       }
       if (!("Notification" in window) || Notification.permission !== "granted") {
-        return { ok: false, reason: "لم يتم منح إذن الإشعارات بعد." };
+        return { ok: false, reason: "Notification permission not granted." };
       }
 
       try {
         const messaging = await getMessagingSafely();
         if (!messaging) {
-          return { ok: false, reason: "Firebase Messaging غير مدعوم في هذه الجلسة (تأكد من iOS 16.4+ وفتح التطبيق من الشاشة الرئيسية)." };
+          return { ok: false, reason: "Firebase Messaging unsupported (iOS 16.4+ & Home Screen required)." };
         }
 
         await navigator.serviceWorker.register("/baytna/firebase-messaging-sw.js", { scope: "/baytna/" });
@@ -523,7 +728,7 @@
         });
 
         if (!token) {
-          return { ok: false, reason: "لم يتم توليد FCM Token من Firebase." };
+          return { ok: false, reason: "Failed to generate FCM Token." };
         }
 
         const tokenDocId = buildTokenDocId(currentFamily.id, token);
@@ -551,13 +756,13 @@
 
       try {
         await setDoc(getRoomDocRef(), sharedData, { merge: true });
-        setSyncStatus('متصل', true);
+        setSyncStatus(true);
         if (pushPayload) {
           await sendPushViaWorker(pushPayload.title, pushPayload.body, pushPayload.senderName);
         }
       } catch (err) {
         console.error("Firestore write error:", err);
-        setSyncStatus('محلي', false);
+        setSyncStatus(false);
       }
     }
 
@@ -579,25 +784,25 @@
           if (activeTab === 'chat') {
             markChatsAsRead();
           }
-          setSyncStatus('متصل', true);
+          setSyncStatus(true);
           renderAll();
         } else {
           setDoc(roomRef, fallback).then(() => {
-            setSyncStatus('متصل', true);
+            setSyncStatus(true);
           }).catch(() => {
-            setSyncStatus('محلي', false);
+            setSyncStatus(false);
           });
         }
       }, (error) => {
         console.error("Firestore listen error:", error);
-        setSyncStatus('محلي', false);
+        setSyncStatus(false);
         renderAll();
       });
     }
 
     window.requestNotifPermission = async function () {
       if (!("Notification" in window)) {
-        alert("واجهة Notification غير متاحة هنا. تأكد أنك فتحت التطبيق من أيقونة الشاشة الرئيسية على iOS 16.4+ وليس من تبويب مقيد.");
+        alert("Notification API unavailable here. Open from Home Screen on iOS 16.4+.");
         return;
       }
 
@@ -608,12 +813,12 @@
       if (perm === "granted") {
         const res = await registerFcmTokenIfPermitted();
         if (res.ok) {
-          alert(`تم تفعيل الإشعارات وحفظ رمز الجهاز بنجاح باسم (${currentMember.name})!`);
+          alert(t().notifSavedOk(currentMember.name));
         } else {
-          alert(`تم السماح بالإشعارات لكن فشل حفظ Token:\n${res.reason}`);
+          alert(res.reason);
         }
       } else {
-        alert("لم يتم السماح بالإشعارات. فعّلها من Settings ← Notifications على الآيفون.");
+        alert("Notifications blocked. Enable in Settings → Notifications.");
       }
     };
 
@@ -663,7 +868,8 @@
     };
 
     function getTimeNow() {
-      return new Date().toLocaleTimeString('ar-JO', { hour: '2-digit', minute: '2-digit' });
+      const locale = currentLang === 'en' ? 'en-US' : 'ar-JO';
+      return new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
     }
 
     function getSelectedQty() {
@@ -682,7 +888,6 @@
       if (!clean) return;
       const cleanQty = String(qty || '1').trim() || '1';
       const cleanAssigned = String(assignedTo || 'الكل').trim() || 'الكل';
-      const assignedLabel = cleanAssigned === 'الكل' ? 'للجميع' : `مخصص لـ: ${cleanAssigned}`;
 
       const next = {
         ...sharedData,
@@ -701,9 +906,13 @@
           ...sharedData.items
         ]
       };
+
+      const pushTitle = urgent ? t().pushUrgentTitle(currentMember.name) : t().pushItemTitle(currentMember.name);
+      const pushBody = t().pushItemBody(clean, cleanQty, cleanAssigned);
+
       persistSharedData(next, {
-        title: urgent ? "مطلوب اليوم ضروري 🔥" : "غرض جديد في بيتنا 🛒",
-        body: `${clean} (الكمية: ${cleanQty}) • ${assignedLabel} — أضافه ${currentMember.name}`,
+        title: pushTitle,
+        body: pushBody,
         senderName: currentMember.name
       });
     }
@@ -763,7 +972,7 @@
         ]
       };
       persistSharedData(next, {
-        title: `تنبيه سيارة - ${currentMember.name} 🚗`,
+        title: t().pushCarTitle(currentMember.name),
         body: clean,
         senderName: currentMember.name
       });
@@ -864,17 +1073,19 @@
     }
 
     function renderAll() {
-      document.getElementById('headerAppTitle').textContent = 'بيتنا';
+      const strings = t();
       document.getElementById('currentMemberEmoji').textContent = currentMember.emoji;
       document.getElementById('currentMemberName').textContent = currentMember.name;
 
       const sorted = [...sharedData.items].sort((a, b) => (a.done - b.done) || (b.urgent - a.urgent));
       document.getElementById('shopCount').textContent = sharedData.items.filter(i => !i.done).length;
       document.getElementById('shoppingList').innerHTML = sorted.length === 0
-        ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">ما في أغراض حالياً 🎉</div>`
+        ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">${strings.emptyShop}</div>`
         : sorted.map(item => {
           const qtyText = item.qty || '1';
-          const assignedText = item.assignedTo && item.assignedTo !== 'الكل' ? `مخصص لـ: ${item.assignedTo}` : 'للجميع';
+          const assignedText = item.assignedTo && item.assignedTo !== 'الكل'
+            ? strings.forPersonBadge(item.assignedTo)
+            : strings.forAllBadge;
           return `
           <div class="bg-white rounded-2xl p-3 shadow-sm border flex items-center justify-between gap-2 ${item.urgent && !item.done ? 'border-rose-300 bg-rose-50/40' : 'border-slate-100'} ${item.done ? 'opacity-55' : ''}">
             <div onclick="toggleItem(${item.id})" class="flex items-center gap-3 cursor-pointer flex-1">
@@ -882,11 +1093,11 @@
               <div>
                 <p class="font-bold text-sm flex flex-wrap items-center gap-1.5 ${item.done ? 'line-through text-slate-500' : 'text-slate-800'}">
                   <span>${item.name}</span>
-                  <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full font-extrabold">الكمية: ${qtyText}</span>
+                  <span class="text-[11px] bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full font-extrabold">${strings.qtyBadge(qtyText)}</span>
                   <span class="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-full font-bold">${assignedText}</span>
-                  ${item.urgent && !item.done ? '<span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full">ضروري اليوم 🔥</span>' : ''}
+                  ${item.urgent && !item.done ? `<span class="text-[10px] bg-rose-600 text-white px-2 py-0.5 rounded-full">${strings.urgentBadge}</span>` : ''}
                 </p>
-                <p class="text-[11px] text-slate-400 mt-0.5">بواسطة ${item.by} • ${item.time}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${strings.addedBy(item.by, item.time)}</p>
               </div>
             </div>
             <button onclick="deleteItem(${item.id})" class="text-slate-300 hover:text-rose-500 text-lg px-2">×</button>
@@ -908,17 +1119,17 @@
       }
 
       document.getElementById('carAlertsList').innerHTML = activeAlerts.length === 0
-        ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">لا توجد تنبيهات نشطة حالياً 🚗</div>`
+        ? `<div class="text-center text-slate-400 text-sm py-6 bg-white rounded-2xl border border-dashed border-slate-200">${strings.emptyCar}</div>`
         : activeAlerts.map(a => `
           <div class="bg-white rounded-2xl p-4 shadow-sm border border-amber-300">
             <div class="flex items-start justify-between gap-2 mb-1">
               <p class="font-bold text-slate-800">${a.text}</p>
-              <button onclick="deleteCarAlert(${a.id})" title="حذف التنبيه" class="text-slate-300 hover:text-rose-500 text-lg leading-none px-1 shrink-0">×</button>
+              <button onclick="deleteCarAlert(${a.id})" class="text-slate-300 hover:text-rose-500 text-lg leading-none px-1 shrink-0">×</button>
             </div>
-            <p class="text-xs text-slate-400 mb-3">من ${a.by} • ${a.time} ${a.claimedBy ? `• <span class="text-emerald-700 font-bold">رح يجيبهم: ${a.claimedBy}</span>` : ''}</p>
+            <p class="text-xs text-slate-400 mb-3">${strings.carFrom(a.by, a.time, a.claimedBy)}</p>
             <div class="flex gap-2">
-              <button onclick="claimCarAlert(${a.id})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 py-1.5 rounded-xl text-xs font-bold">رح أجيبهم أنا 🙋</button>
-              <button onclick="doneCarAlert(${a.id})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-bold">أخذتهم / تم ✅</button>
+              <button onclick="claimCarAlert(${a.id})" class="flex-1 bg-amber-100 hover:bg-amber-200 text-amber-900 py-1.5 rounded-xl text-xs font-bold">${strings.claimBtn}</button>
+              <button onclick="doneCarAlert(${a.id})" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 rounded-xl text-xs font-bold">${strings.doneAlertBtn}</button>
             </div>
           </div>
         `).join('');
@@ -941,6 +1152,7 @@
     }
 
     populateAssignedToSelect();
+    applyLanguageTexts();
     if (!isLoggedIn) {
       window.openLoginModal();
     } else {
