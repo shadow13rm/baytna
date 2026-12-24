@@ -36,7 +36,7 @@
         </div>
 
         <div>
-          <label id="loginPassLabel" for="loginPasswordInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">الباسورد (كلمة سر العيلة)</label>
+          <label id="loginPassLabel" for="loginPasswordInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">الباسورد</label>
           <input id="loginPasswordInput" type="password" placeholder="أدخل باسورد العيلة..." onkeydown="if(event.key==='Enter') submitLogin()" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
         </div>
 
@@ -354,10 +354,10 @@
         toggleBtn: 'EN',
         appTitle: 'بيتنا',
         loginTitle: 'تسجيل الدخول إلى بيتنا',
-        loginSubtitle: 'أدخل اسمك (اليوزر نيم) والباسورد الخاص بعيلتك',
-        loginNameLabel: 'الاسم (اليوزر نيم)',
+        loginSubtitle: 'أدخل اسمك والباسورد الخاص بعيلتك',
+        loginNameLabel: 'الاسم',
         loginNamePlaceholder: 'اكتب اسمك هنا...',
-        loginPassLabel: 'الباسورد (كلمة سر العيلة)',
+        loginPassLabel: 'الباسورد',
         loginPassPlaceholder: 'أدخل باسورد العيلة...',
         loginSubmitBtn: 'تسجيل دخول',
         cancelLoginBtn: 'إلغاء والعودة',
@@ -390,6 +390,7 @@
         claimBtn: 'رح أجيبهم أنا 🙋',
         doneAlertBtn: 'أخذتهم / تم ✅',
         chatHeading: '💬 شات العيلة',
+        liveBadge: 'مباشر',
         localBadge: 'محلي',
         chatPlaceholder: 'اكتب رسالة للعيلة...',
         sendChatBtn: 'إرسال',
@@ -620,20 +621,25 @@
     }
 
     function renderQuickPresets() {
-      const car1 = document.getElementById('quickCar1');
-      const car2 = document.getElementById('quickCar2');
-      const car3 = document.getElementById('quickCar3');
-      [car1, car2, car3].forEach((btn, idx) => {
+      const carButtons = [
+        document.getElementById('quickCar1'),
+        document.getElementById('quickCar2')
+      ];
+      carButtons.forEach((btn, idx) => {
         const p = QUICK_CAR_PRESETS[idx];
+        if (!btn || !p) return;
         btn.textContent = currentLang === 'en' ? p.enBtn : p.arBtn;
         btn.onclick = () => quickCarAlert(currentLang === 'en' ? p.enText : p.arText);
       });
 
-      const chat1 = document.getElementById('quickChat1');
-      const chat2 = document.getElementById('quickChat2');
-      const chat3 = document.getElementById('quickChat3');
-      [chat1, chat2, chat3].forEach((btn, idx) => {
+      const chatButtons = [
+        document.getElementById('quickChat1'),
+        document.getElementById('quickChat2'),
+        document.getElementById('quickChat3')
+      ];
+      chatButtons.forEach((btn, idx) => {
         const p = QUICK_CHAT_PRESETS[idx];
+        if (!btn || !p) return;
         btn.textContent = currentLang === 'en' ? p.enBtn : p.arBtn;
         btn.onclick = () => sendQuickChat(currentLang === 'en' ? p.enText : p.arText);
       });
@@ -1266,21 +1272,32 @@
       }
 
       const tabs = document.getElementById('categoryTabs');
-      tabs.innerHTML = cats.map(cat => `
-        <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${activeCategory === cat ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${cat}</button>
+      tabs.innerHTML = cats.map((cat, idx) => `
+        <button type="button" data-cat-idx="${idx}" class="px-3 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${activeCategory === cat ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${cat}</button>
       `).join('');
+      tabs.querySelectorAll('button[data-cat-idx]').forEach(btn => {
+        const idx = Number(btn.getAttribute('data-cat-idx'));
+        btn.addEventListener('click', () => window.selectCategory(cats[idx]));
+      });
 
       const itemsInCat = CATALOG_ITEMS.filter(
         it => (currentLang === 'en' ? it.enCat : it.arCat) === activeCategory
       );
 
       const grid = document.getElementById('catalogGrid');
-      grid.innerHTML = itemsInCat.map(it => {
+      grid.innerHTML = itemsInCat.map((it, idx) => {
         const itemLabel = currentLang === 'en' ? it.enName : it.arName;
         return `
-          <button onclick="quickAddCatalogItem('${itemLabel.replace(/'/g, "\\'")}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ ${itemLabel}</button>
+          <button type="button" data-item-idx="${idx}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold transition">+ ${itemLabel}</button>
         `;
       }).join('');
+      grid.querySelectorAll('button[data-item-idx]').forEach(btn => {
+        const idx = Number(btn.getAttribute('data-item-idx'));
+        const item = itemsInCat[idx];
+        if (!item) return;
+        const itemLabel = currentLang === 'en' ? item.enName : item.arName;
+        btn.addEventListener('click', () => window.quickAddCatalogItem(itemLabel));
+      });
     }
 
     function renderAll() {
@@ -1385,6 +1402,7 @@
       window.openLoginModal();
     } else {
       subscribeToFamilyRoom();
+      registerFcmTokenIfPermitted();
     }
     renderAll();
   </script>
